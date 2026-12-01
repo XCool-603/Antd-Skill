@@ -63,6 +63,25 @@ static void Main()
 
 ---
 
+## 🏗️ WinForms 标准三文件工程规范（铁律）
+
+> **每次创建新窗体（`Window` / `BaseForm` / `BorderlessForm`）或自定义控件（`UserControl`）时，必须生成标准的 WinForms 三件套文件，严禁只写单个 `.cs` 文件并在 `BuildUI()` 中硬编码全部界面！**（仅当用户明确要求单文件代码片段/最小演示时例外。）
+
+每个页面或窗体必须包含以下 3 个文件（以 `MainForm` 为例，命名空间保持一致）：
+
+| 文件 | 职责 | 关键要求 |
+|:---|:---|:---|
+| `MainForm.cs` | 业务逻辑、事件处理、数据绑定、动态刷新 | `public partial class MainForm : AntdUI.Window`，第一行定义的类必须是该窗体/控件本身（否则 VS 设计器报错）；构造函数调用 `InitializeComponent();` |
+| `MainForm.Designer.cs` | 静态控件树、布局属性、`InitializeComponent()`、`Dispose` | `partial class MainForm`，包含 `IContainer components`、`Dispose(bool)`、`#region Windows 窗体设计器生成的代码`、`SuspendLayout()` / `ResumeLayout(false)` / `PerformLayout()` 与字段声明 |
+| `MainForm.resx` | WinForms 标准资源文件 | 包含标准 `microsoft-resx` 2.0 XML 头，确保 Visual Studio 自动嵌套文件并可正常打开可视化设计器 |
+
+> **布局与数据分离原则**：
+> - 窗口静态骨架（`PageHeader`、`Menu`、`Panel`、`GridPanel`、`Table`、`Pagination`、`Button`、`Input` 及其 `Dock` / `Anchor` / `Span` / `Padding` / `Margin` / `Name`）放在 `*.Designer.cs` 的 `InitializeComponent()` 中。
+> - 运行时动态数据（`Table.Columns` 复杂委托/`DataSource` 绑定、`ChartDataset`、网络请求、`Modal`/`Drawer`/`Message` 交互）放在 `*.cs` 中（构造函数 `InitializeComponent()` 之后或 `Load` 事件中）。
+> - 详细三文件完整模板（含标准 `.resx` XML 内容与 `.csproj` 配置）见 → [常用场景代码模板 · 标准三文件规范](./references/patterns.md#0-winforms-标准三文件模板cs--designercs--resx)。
+
+---
+
 ## ⚡ 核心设计铁律：必须做到自适应！
 
 > **无论用户提出何种界面开发需求，生成的代码必须做到自适应（DPI 自适应 + 窗口/分辨率自适应）**。

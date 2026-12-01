@@ -1,101 +1,232 @@
 # AntdUI 常用场景代码模板
 
 > 所有模板均已按 AntdUI 2.4.21+ 实测 API 校准：继承 `Window` / `BaseForm`、使用 `PageHeader` 标题栏、内置 SVG 图标名字符串、事件参数与容器属性。
+> **工程文件规范**：实际创建 WinForms 窗体或 `UserControl` 时，请遵循 **第 0 节的三文件规范**（`*.cs` + `*.Designer.cs` + `*.resx`），下方第 3~15 节为节省篇幅聚焦业务逻辑与核心控件配置，落地到项目时静态控件树应放入对应 `*.Designer.cs` 的 `InitializeComponent()` 中。
 
 ---
 
-## 1. 完整登录窗口
+## 0. WinForms 标准三文件模板（`.cs` + `.Designer.cs` + `.resx`）
+
+Visual Studio WinForms 设计器要求每个 `Form` / `UserControl` 由 **3 个配套文件**组成（SDK 风格的 `.NET 6/8/10+` `.csproj` 开启 `<UseWindowsForms>true</UseWindowsForms>` 后会自动嵌套它们；传统 `.NET Framework` 工程则在 `.csproj` 中用 `<DependentUpon>MainForm.cs</DependentUpon>` 关联）。
+
+### ① `MainForm.cs`（业务逻辑与动态交互）
+
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace MyApp
+{
+    // 铁律：文件中第一个类必须是该窗体/控件本身，且声明为 partial
+    public partial class MainForm : AntdUI.Window
+    {
+        public MainForm()
+        {
+            InitializeComponent();
+            InitMenuItems();
+        }
+
+        private void InitMenuItems()
+        {
+            sideMenu.Items.Add(new AntdUI.MenuItem("首页", "HomeOutlined") { Tag = "home" });
+            var sys = new AntdUI.MenuItem("系统设置", "SettingOutlined");
+            sys.Sub.Add(new AntdUI.MenuItem("用户管理") { Tag = "users" });
+            sideMenu.Items.Add(sys);
+        }
+
+        private void SideMenu_SelectChanged(object sender, AntdUI.MenuSelectEventArgs e)
+        {
+            panelContent.Controls.Clear();
+            Control page = e.Value.Tag switch
+            {
+                "users" => new UsersPage { Dock = DockStyle.Fill },
+                _       => new AntdUI.Label
+                {
+                    Text = $"当前页面：{e.Value.Text}",
+                    Dock = DockStyle.Fill,
+                    TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
+                },
+            };
+            panelContent.Controls.Add(page);
+        }
+    }
+}
+```
+
+### ② `MainForm.Designer.cs`（设计器托管的控件树与静态布局）
+
+```csharp
+namespace MyApp
+{
+    partial class MainForm
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows 窗体设计器生成的代码
+
+        private void InitializeComponent()
+        {
+            pageHeader = new AntdUI.PageHeader();
+            sideMenu = new AntdUI.Menu();
+            panelContent = new AntdUI.Panel();
+            SuspendLayout();
+            // 
+            // pageHeader
+            // 
+            pageHeader.DividerShow = true;
+            pageHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            pageHeader.DragMove = true;
+            pageHeader.Location = new System.Drawing.Point(0, 0);
+            pageHeader.Name = "pageHeader";
+            pageHeader.ShowButton = true;
+            pageHeader.ShowIcon = true;
+            pageHeader.Size = new System.Drawing.Size(1100, 48);
+            pageHeader.TabIndex = 0;
+            pageHeader.Text = "业务管理系统";
+            // 
+            // sideMenu
+            // 
+            sideMenu.Dock = System.Windows.Forms.DockStyle.Left;
+            sideMenu.Indent = true;
+            sideMenu.Location = new System.Drawing.Point(0, 48);
+            sideMenu.Name = "sideMenu";
+            sideMenu.Size = new System.Drawing.Size(220, 672);
+            sideMenu.TabIndex = 1;
+            sideMenu.Unique = true;
+            sideMenu.SelectChanged += SideMenu_SelectChanged;
+            // 
+            // panelContent
+            // 
+            panelContent.AutoScroll = true;
+            panelContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            panelContent.InnerPadding = new System.Windows.Forms.Padding(16);
+            panelContent.Location = new System.Drawing.Point(220, 48);
+            panelContent.Name = "panelContent";
+            panelContent.Radius = 0;
+            panelContent.Size = new System.Drawing.Size(880, 672);
+            panelContent.TabIndex = 2;
+            // 
+            // MainForm
+            // 
+            AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            ClientSize = new System.Drawing.Size(1100, 720);
+            Controls.Add(panelContent);
+            Controls.Add(sideMenu);
+            Controls.Add(pageHeader);
+            MinimumSize = new System.Drawing.Size(800, 560);
+            Mode = AntdUI.TAMode.Auto;
+            Name = "MainForm";
+            Text = "业务管理系统";
+            ResumeLayout(false);
+        }
+
+        #endregion
+
+        private AntdUI.PageHeader pageHeader;
+        private AntdUI.Menu sideMenu;
+        private AntdUI.Panel panelContent;
+    }
+}
+```
+
+### ③ `MainForm.resx`（标准 WinForms XML 资源文件）
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+</root>
+```
+
+> **提示**：创建 `UserControl`（如 `UsersPage.cs` + `UsersPage.Designer.cs` + `UsersPage.resx`）同样遵循上述三文件结构，仅将基类改为 `UserControl`、去掉窗体专属属性（如 `Mode`、`MinimumSize`）。
+
+---
+
+## 1. 完整登录窗口（标准三文件拆分布局）
+
+> 配套还需生成标准 `LoginForm.resx`（格式同第 0 节）。
+
+### `LoginForm.cs`
 
 ```csharp
 public partial class LoginForm : AntdUI.Window
 {
-    private AntdUI.Input inputUser;
-    private AntdUI.Input inputPwd;
-    private AntdUI.Checkbox cbRemember;
-    private AntdUI.Button btnLogin;
-
     public LoginForm()
     {
         InitializeComponent();
-        BuildUI();
-    }
-
-    void BuildUI()
-    {
-        Mode = AntdUI.TAMode.Auto;
-        Size = new Size(400, 480);
-        Text = "用户登录";
-
-        var header = new AntdUI.PageHeader
-        {
-            Dock = DockStyle.Top,
-            Height = 42,
-            Text = "用户登录",
-            ShowButton = true,
-            MaximizeBox = false,
-            DragMove = true,
-        };
-
-        var panel = new AntdUI.Panel
-        {
-            Dock = DockStyle.Fill,
-            Radius = 0,
-            InnerPadding = new Padding(36, 20, 36, 24),
-        };
-
-        var title = new AntdUI.Label
-        {
-            Text = "欢迎登录",
-            Font = new Font("微软雅黑", 18F, FontStyle.Bold),
-            Dock = DockStyle.Top,
-            Height = 56,
-            TextAlign = ContentAlignment.MiddleCenter,
-        };
-
-        inputUser = new AntdUI.Input
-        {
-            PlaceholderText = "请输入用户名",
-            PrefixSvg = "UserOutlined",
-            AllowClear = true,
-            Dock = DockStyle.Top,
-            Margin = new Padding(0, 0, 0, 12),
-            Height = 40,
-        };
-
-        inputPwd = new AntdUI.Input
-        {
-            PlaceholderText = "请输入密码",
-            PrefixSvg = "LockOutlined",
-            UseSystemPasswordChar = true,
-            Dock = DockStyle.Top,
-            Margin = new Padding(0, 0, 0, 12),
-            Height = 40,
-        };
-
-        cbRemember = new AntdUI.Checkbox
-        {
-            Text = "记住密码",
-            Dock = DockStyle.Top,
-            Height = 32,
-            Margin = new Padding(0, 0, 0, 16),
-        };
-
-        btnLogin = new AntdUI.Button
-        {
-            Text = "登 录",
-            Type = AntdUI.TTypeMini.Primary,
-            Dock = DockStyle.Top,
-            Height = 44,
-            Shape = AntdUI.TShape.Round,
-        };
-        btnLogin.Click += BtnLogin_Click;
-
-        panel.Controls.AddRange(new Control[]
-        {
-            btnLogin, cbRemember, inputPwd, inputUser, title
-        });
-        Controls.Add(panel);
-        Controls.Add(header);
     }
 
     private async void BtnLogin_Click(object? sender, EventArgs e)
@@ -139,79 +270,140 @@ public partial class LoginForm : AntdUI.Window
 }
 ```
 
+### `LoginForm.Designer.cs`
+
+```csharp
+partial class LoginForm
+{
+    private System.ComponentModel.IContainer components = null;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && (components != null)) components.Dispose();
+        base.Dispose(disposing);
+    }
+
+    #region Windows 窗体设计器生成的代码
+
+    private void InitializeComponent()
+    {
+        header = new AntdUI.PageHeader();
+        panelBody = new AntdUI.Panel();
+        lblTitle = new AntdUI.Label();
+        inputUser = new AntdUI.Input();
+        inputPwd = new AntdUI.Input();
+        cbRemember = new AntdUI.Checkbox();
+        btnLogin = new AntdUI.Button();
+        panelBody.SuspendLayout();
+        SuspendLayout();
+
+        header.Dock = DockStyle.Top;
+        header.DragMove = true;
+        header.MaximizeBox = false;
+        header.Name = "header";
+        header.ShowButton = true;
+        header.Size = new Size(400, 42);
+        header.Text = "用户登录";
+
+        panelBody.Dock = DockStyle.Fill;
+        panelBody.InnerPadding = new Padding(36, 20, 36, 24);
+        panelBody.Name = "panelBody";
+        panelBody.Radius = 0;
+
+        lblTitle.Dock = DockStyle.Top;
+        lblTitle.Font = new Font("微软雅黑", 18F, FontStyle.Bold);
+        lblTitle.Height = 56;
+        lblTitle.Name = "lblTitle";
+        lblTitle.Text = "欢迎登录";
+        lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+
+        inputUser.AllowClear = true;
+        inputUser.Dock = DockStyle.Top;
+        inputUser.Height = 40;
+        inputUser.Margin = new Padding(0, 0, 0, 12);
+        inputUser.Name = "inputUser";
+        inputUser.PlaceholderText = "请输入用户名";
+        inputUser.PrefixSvg = "UserOutlined";
+
+        inputPwd.Dock = DockStyle.Top;
+        inputPwd.Height = 40;
+        inputPwd.Margin = new Padding(0, 0, 0, 12);
+        inputPwd.Name = "inputPwd";
+        inputPwd.PlaceholderText = "请输入密码";
+        inputPwd.PrefixSvg = "LockOutlined";
+        inputPwd.UseSystemPasswordChar = true;
+
+        cbRemember.Dock = DockStyle.Top;
+        cbRemember.Height = 32;
+        cbRemember.Margin = new Padding(0, 0, 0, 16);
+        cbRemember.Name = "cbRemember";
+        cbRemember.Text = "记住密码";
+
+        btnLogin.Dock = DockStyle.Top;
+        btnLogin.Height = 44;
+        btnLogin.Name = "btnLogin";
+        btnLogin.Shape = AntdUI.TShape.Round;
+        btnLogin.Text = "登 录";
+        btnLogin.Type = AntdUI.TTypeMini.Primary;
+        btnLogin.Click += BtnLogin_Click;
+
+        panelBody.Controls.AddRange(new Control[] { btnLogin, cbRemember, inputPwd, inputUser, lblTitle });
+
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(400, 480);
+        Controls.Add(panelBody);
+        Controls.Add(header);
+        Mode = AntdUI.TAMode.Auto;
+        Name = "LoginForm";
+        Text = "用户登录";
+        panelBody.ResumeLayout(false);
+        ResumeLayout(false);
+    }
+
+    #endregion
+
+    private AntdUI.PageHeader header;
+    private AntdUI.Panel panelBody;
+    private AntdUI.Label lblTitle;
+    private AntdUI.Input inputUser;
+    private AntdUI.Input inputPwd;
+    private AntdUI.Checkbox cbRemember;
+    private AntdUI.Button btnLogin;
+}
+```
+
 ---
 
 ## 2. 主窗口布局（PageHeader + 侧边 Menu + 内容区）
 
+> 采用标准三文件结构：静态骨架见 [第 0 节 `MainForm.Designer.cs` / `MainForm.resx`](#0-winforms-标准三文件模板cs--designercs--resx)，此处展示在 `MainForm.cs` 中动态填充二级菜单与切换子页面：
+
 ```csharp
 public partial class MainForm : AntdUI.Window
 {
-    private AntdUI.PageHeader pageHeader;
-    private AntdUI.Menu menu;
-    private AntdUI.Panel panelContent;
-
     public MainForm()
     {
         InitializeComponent();
-        BuildLayout();
-    }
-
-    void BuildLayout()
-    {
-        Mode = AntdUI.TAMode.Auto;
-        Size = new Size(1200, 800);
-        MinimumSize = new Size(860, 600);
-
-        pageHeader = new AntdUI.PageHeader
-        {
-            Dock = DockStyle.Top,
-            Height = 48,
-            ShowIcon = true,
-            ShowButton = true,
-            DragMove = true,
-            DividerShow = true,
-            Text = "管理系统",
-        };
-
-        menu = new AntdUI.Menu
-        {
-            Dock = DockStyle.Left,
-            Width = 220,
-            Unique = true,
-            Indent = true,
-        };
         BuildMenu();
-        menu.SelectChanged += Menu_SelectChanged;
-
-        panelContent = new AntdUI.Panel
-        {
-            Dock = DockStyle.Fill,
-            AutoScroll = true,
-            Radius = 0,
-            InnerPadding = new Padding(16),
-        };
-
-        Controls.Add(panelContent);
-        Controls.Add(menu);
-        Controls.Add(pageHeader);
     }
 
     void BuildMenu()
     {
-        menu.Items.Add(new AntdUI.MenuItem("首页", "HomeOutlined") { Tag = "home" });
+        sideMenu.Items.Add(new AntdUI.MenuItem("首页", "HomeOutlined") { Tag = "home" });
 
         var dataMenu = new AntdUI.MenuItem("数据管理", "DatabaseOutlined");
         dataMenu.Sub.Add(new AntdUI.MenuItem("用户列表") { Tag = "users" });
         dataMenu.Sub.Add(new AntdUI.MenuItem("订单管理") { Tag = "orders" });
-        menu.Items.Add(dataMenu);
+        sideMenu.Items.Add(dataMenu);
 
         var sysMenu = new AntdUI.MenuItem("系统设置", "SettingOutlined");
         sysMenu.Sub.Add(new AntdUI.MenuItem("基础配置") { Tag = "config" });
         sysMenu.Sub.Add(new AntdUI.MenuItem("权限管理") { Tag = "roles" });
-        menu.Items.Add(sysMenu);
+        sideMenu.Items.Add(sysMenu);
     }
 
-    void Menu_SelectChanged(object sender, AntdUI.MenuSelectEventArgs e)
+    void SideMenu_SelectChanged(object sender, AntdUI.MenuSelectEventArgs e)
     {
         panelContent.Controls.Clear();
         Control page = e.Value.Tag switch

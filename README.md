@@ -24,11 +24,12 @@
 当你让 AI 编写 WinForms 代码时，AI 默认往往会输出传统 WinForms 控件或编造错误的旧属性。安装或激活此 Skill 后，AI 会作为 **AntdUI 专家**，严格按照最新官方源码与文档为你生成可编译、规范的现代 WinForms 代码：
 
 1. **纯正 Ant Design 风格**的现代化 WinForms 界面（`BaseForm` / `Window` / `BorderlessForm`、`PageHeader`、圆角、阴影、波纹与水波动画）。
-2. **全方位自适应布局（强制铁律）**：拒绝死板固定坐标，正确使用 `Dock`、`Anchor`、`GridPanel`（`Span` 栅格语法）、`FlowPanel`、`StackPanel`、`VirtualPanel`、`DockPanel` 与 `AutoScroll`。
-3. **高分屏（DPI）硬件级自适应**：覆盖 `ApplicationHighDpiMode` / `PerMonitorV2`、`TextRenderingHighQuality`、`SetCorrectionTextRendering`、AntdUI `2.2.10+` 设计器自适应与 `DpiMode.Compatible`。
-4. **全量 60+ 控件精准 API**：彻底对齐最新源码与官方文档（修正了旧版 `WindowBar` 移除、`Select.SelectedValue`、`Progress.Value (0F-1F)`、`GridPanel.Span`、`SvgDb` 图标字符串传入方式等）。
-5. **内置 SVG 图标与 `.NET 10` 跟随系统深色模式**代码（`Style.SetPrimary` 智能色卡、`Application.SetColorMode(SystemColorMode.System)`）。
-6. **企业级实战模板（15 大场景）**：CRUD、行级 `EditableTable`、`Chart` 图表、`Markdown` + `ChatList` AI 流式对话、`Descriptions` + `Statistic` 看板、AOT 零反射绑定等。
+2. **WinForms 标准三文件规范（强制铁律）**：创建窗体与 `UserControl` 时自动拆分为标准的 `*.cs` + `*.Designer.cs` + `*.resx` 三件套（含 `InitializeComponent()`、`Dispose()` 与 XML 资源头），直接兼容 Visual Studio 设计器。
+3. **全方位自适应布局（强制铁律）**：拒绝死板固定坐标，正确使用 `Dock`、`Anchor`、`GridPanel`（`Span` 栅格语法）、`FlowPanel`、`StackPanel`、`VirtualPanel`、`DockPanel` 与 `AutoScroll`。
+4. **高分屏（DPI）硬件级自适应**：覆盖 `ApplicationHighDpiMode` / `PerMonitorV2`、`TextRenderingHighQuality`、`SetCorrectionTextRendering`、AntdUI `2.2.10+` 设计器自适应与 `DpiMode.Compatible`。
+5. **全量 60+ 控件精准 API**：彻底对齐最新源码与官方文档（修正了旧版 `WindowBar` 移除、`Select.SelectedValue`、`Progress.Value (0F-1F)`、`GridPanel.Span`、`SvgDb` 图标字符串传入方式等）。
+6. **内置 SVG 图标与 `.NET 10` 跟随系统深色模式**代码（`Style.SetPrimary` 智能色卡、`Application.SetColorMode(SystemColorMode.System)`）。
+7. **企业级实战模板（15 大场景 + 标准三文件骨架）**：CRUD、行级 `EditableTable`、`Chart` 图表、`Markdown` + `ChatList` AI 流式对话、`Descriptions` + `Statistic` 看板、AOT 零反射绑定等。
 
 ---
 
