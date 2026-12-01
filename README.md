@@ -1,16 +1,17 @@
 # AntdUI Skill for Antigravity / AI Agent
 
-这是一个为 **Google Antigravity / AI Agent** 定制打造的 **[AntdUI](https://github.com/AntdUI/AntdUI)** 专业技能（Skill）知识库。
+这是一个为 **Google Antigravity / AI Agent** 定制打造的 **[AntdUI](https://github.com/AntdUI/AntdUI)** 专业技能（Skill）知识库，已同步至 **AntdUI `2.4.21+`（支持 `.NET Framework 4.0+` 至 `.NET 10 / 11.0`）**。
 
-> **AntdUI** 是一款基于 Ant Design 5.0 设计语言的现代 WinForms 界面库，使用纯 GDI 矢量绘图、无需图片资源、支持暗黑模式、高 DPI 自适应以及原生 AOT 发布。
+> **AntdUI** 是一款基于 Ant Design 5.0 设计语言的现代 WinForms 界面库，使用纯 GDI 矢量绘图、无需图片资源、支持深浅主题与 `.NET 10` 跟随系统、高 DPI 自适应以及原生 AOT 发布。
 
 ---
 
 ## 📖 目录
 - [🎯 这个 Skill 能帮你做什么？](#-这个-skill-能帮你做什么)
+- [🆕 最新同步亮点（AntdUI 2.4.x）](#-最新同步亮点antdui-24x)
 - [🚀 怎么在项目中使用该 Skill？](#-怎么在项目中使用该-skill)
-  - [方式一：作为工作区技能使用（当前项目）](#方式一作为工作区技能使用当前项目推荐)
-  - [方式二：复制到全局技能（所有项目通用）](#方式二复制到全局技能所有项目通用)
+  - [方式一：作为工作区技能使用（当前项目推荐）](#方式一作为工作区技能使用当前项目推荐)
+  - [方式二：安装到全局技能（所有项目通用）](#方式二安装到全局技能所有项目通用)
   - [方式三：安装到你自己的 WinForms 项目中](#方式三安装到你自己的-winforms-项目中)
 - [💡 提示词（Prompt）提问示例](#-提示词prompt提问示例)
 - [📂 技能仓库文件结构](#-技能仓库文件结构)
@@ -20,16 +21,24 @@
 
 ## 🎯 这个 Skill 能帮你做什么？
 
-当你让 AI 编写 WinForms 代码时，AI 默认会输出传统 WinForms 控件（灰底、老旧样式、难以维护的绘图代码）。
+当你让 AI 编写 WinForms 代码时，AI 默认往往会输出传统 WinForms 控件或编造错误的旧属性。安装或激活此 Skill 后，AI 会作为 **AntdUI 专家**，严格按照最新官方源码与文档为你生成可编译、规范的现代 WinForms 代码：
 
-安装或激活此 Skill 后，AI 会自动化身为 **AntdUI 专家**，为你生成：
-1. **纯正 Ant Design 风格**的现代化 WinForms 界面代码（`BaseForm`、圆角、阴影、波纹动效）。
-2. **全方位自适应布局（强制铁律）**：拒绝死板固定坐标，结合 `Dock`、`Anchor`、`GridPanel`、`FlowPanel` 与 `AutoScroll`，保证窗口放大缩小、任意分辨率、低分屏与分屏操作时都不错位、不截断。
-3. **高分屏（DPI）硬件级自适应**：内置 `PerMonitorV2`、高质量抗锯齿文字与字体垂直居中修正，4K / 2K / 125%~200% 缩放清晰无毛边。
-4. **完整参数化的 AntdUI 控件**（`Button`、`Input`、`Table`、`Menu`、`Tabs`、`Modal`、`Spin` 等）。
-5. **内置 SVG 图标与暗黑模式切换**代码（无需引入外部图片资源）。
-6. **企业级实战模板**（自适应 CRUD 页面、带验证表单、响应式断点、文件上传进度条等）。
-7. **AOT 编译兼容写法**（避免因反射引发的 AOT 裁剪异常）。
+1. **纯正 Ant Design 风格**的现代化 WinForms 界面（`BaseForm` / `Window` / `BorderlessForm`、`PageHeader`、圆角、阴影、波纹与水波动画）。
+2. **全方位自适应布局（强制铁律）**：拒绝死板固定坐标，正确使用 `Dock`、`Anchor`、`GridPanel`（`Span` 栅格语法）、`FlowPanel`、`StackPanel`、`VirtualPanel`、`DockPanel` 与 `AutoScroll`。
+3. **高分屏（DPI）硬件级自适应**：覆盖 `ApplicationHighDpiMode` / `PerMonitorV2`、`TextRenderingHighQuality`、`SetCorrectionTextRendering`、AntdUI `2.2.10+` 设计器自适应与 `DpiMode.Compatible`。
+4. **全量 60+ 控件精准 API**：彻底对齐最新源码与官方文档（修正了旧版 `WindowBar` 移除、`Select.SelectedValue`、`Progress.Value (0F-1F)`、`GridPanel.Span`、`SvgDb` 图标字符串传入方式等）。
+5. **内置 SVG 图标与 `.NET 10` 跟随系统深色模式**代码（`Style.SetPrimary` 智能色卡、`Application.SetColorMode(SystemColorMode.System)`）。
+6. **企业级实战模板（15 大场景）**：CRUD、行级 `EditableTable`、`Chart` 图表、`Markdown` + `ChatList` AI 流式对话、`Descriptions` + `Statistic` 看板、AOT 零反射绑定等。
+
+---
+
+## 🆕 最新同步亮点（AntdUI 2.4.x）
+
+* **窗口与标题栏**：`WindowBar` 已移除并由 `PageHeader`（支持 `ShowButton`、`DragMove`、`Loading`）替代；窗口基类废弃 `Dark` 属性，统一改用 `Mode = TAMode.Auto / Light / Dark`。
+* **新增数据与可视化控件**：`Chart`（16 种图表）、`Markdown`（支持流式追加 `Append`/`CompleteStreaming` 与代码高亮）、`ChatList` / `MsgList`、`EditableTable`（行级编辑校验）、`Descriptions`、`Statistic`（内嵌折线/饼图）。
+* **新增布局与导航控件**：`VirtualPanel`（虚拟化瀑布流/卡片）、`DockPanel`（多窗格停靠持久化）、`Ribbon`、`OutlookBar`、`Collapse` / `CollapseGroup`。
+* **新增录入与反馈控件**：`SelectMultiple`、`SelectNumber`、`SliderRange`、`PuzzleCaptcha`、`HyperlinkLabel` / `HyperlinkCheckbox`、`LabelLed` / `LabelTime`、`Tour`、`Watermark`、`UploadDragger`、`ContextMenuStrip`、`Battery` / `Signal` / `Shield`、`Preview` / `Image3D`。
+* **框架与主题升级**：支持 `.NET 11.0`、`NET 10` 原生系统颜色模式联动及无 `WinFormsComInterop` 的内置 AOT。
 
 ---
 
@@ -46,45 +55,46 @@
         └── references/
 ```
 
-只要你在 Antigravity 中打开了包含 `.agents/skills/antdui` 的文件夹作为工作区，AI 在回答与 **AntdUI / WinForms UI / Ant Design Winform** 相关的问题时，就会**自动激活**该技能。
+在 Antigravity 中直接打开包含 `.agents/skills/antdui` 的仓库根目录（如 `Antd-Skill/`，注意不要只打开外层父目录）作为工作区，AI 在回答与 **AntdUI / WinForms / Ant Design 桌面端** 相关的问题时，就会**自动激活**该技能。
 
-### 方式二：复制到全局技能（所有项目通用）
+### 方式二：安装到全局技能（所有项目通用）
 
-如果你希望在任何工作区中，AI 都能随时使用该技能，可以将 `antdui` 文件夹复制到你的 Antigravity 全局技能目录：
+如果你希望在任何工作区中，AI 都能随时自动调用该技能，请将 `antdui` 文件夹复制到 Antigravity 全局配置目录 **`~/.gemini/config/skills/antdui`**：
 
-- **Windows 目录**：
+- **Windows（PowerShell）**：
   ```powershell
-  $target = "$env:USERPROFILE\.gemini\antigravity\skills\antdui"
+  $target = "$env:USERPROFILE\.gemini\config\skills\antdui"
+  New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
   Copy-Item -Recurse -Force ".agents\skills\antdui" $target
   ```
-- 复制完成后，无论你在哪个目录与 AI 对话，AI 都能调用此技能。
+- 复制完成后，无论你在哪个项目目录与 AI 对话，AI 都能自动发现并调用此技能。
 
 ### 方式三：安装到你自己的 WinForms 项目中
 
 如果你要在新的或已有的 WinForms 工程里引入该 Skill：
-1. 把本仓库的 `.agents` 文件夹直接复制到你的 WinForms 解决方案根目录下。
+1. 把本仓库的 `.agents` 文件夹直接复制到你的 WinForms 解决方案根目录下（与 `.git` 同级）。
 2. 提交到你的 Git 仓库即可与团队成员共享。
 
 ---
 
 ## 💡 提示词（Prompt）提问示例
 
-你可以直接对 AI 提出如下需求，AI 会自动依据 Skill 知识库生成标准规范的 AntdUI 代码：
+你可以直接对 AI 提出如下需求，AI 会自动依据 Skill 知识库生成规范的最新 AntdUI 代码：
 
 ### 示例 1：创建现代化登录窗口
-> *"帮我用 AntdUI 编写一个现代风格的登录窗口，要求继承 BaseForm，包含账号、密码输入框（带前缀图标）、记住密码、圆角主色登录按钮，并加入简单的空值验证和 Message 提示。"*
+> *"帮我用 AntdUI 编写一个现代风格的登录窗口，要求继承 Window，包含账号、密码输入框（带前缀图标）、记住密码、圆角主色登录按钮，并加入空值验证和 Message 提示。"*
 
-### 示例 2：实现数据表格与分页管理
-> *"用 AntdUI 帮我写一个用户管理的 CRUD 界面，包含顶部搜索栏（带防抖）、操作按钮、Table 控件（定义列、自定义操作列按钮）以及底部的 Pagination 分页。"*
+### 示例 2：行级可编辑表格（EditableTable）
+> *"用 AntdUI 的 EditableTable 帮我写一个员工信息行级编辑表格，支持新增行、复制行、内置编辑/保存/取消/删除操作列，并对姓名必填、年龄范围和角色下拉进行校验。"*
 
-### 示例 3：切换深色模式（Dark Mode）
-> *"如何在 AntdUI 中实现一键切换浅色/深色主题？请给我全局配置及 Switch 控件联动的示例代码。"*
+### 示例 3：AI 流式对话界面（ChatList + Markdown）
+> *"用 AntdUI 编写一个支持 AI 流式逐字输出的聊天窗口，使用 ChatList 或 Markdown 控件实时渲染代码块和表格。"*
 
 ### 示例 4：自适应响应式后台布局（防止窗体缩放变形）
-> *"帮我设计一个 AntdUI 运营数据中台，必须做到自适应：要求在 1080P/2K/4K 高分屏下不模糊，窗体支持自由拖动拉伸，窗口小于 768px 时侧边菜单自动折叠、卡片自动变成单列，中间表格使用 ColumnsMode.Fill 铺满屏幕，主体区域开启 AutoScroll 防止低分辨率截断。"*
+> *"帮我设计一个 AntdUI 运营数据中台：顶部用 PageHeader 做标题栏，左侧 Menu 在窗口小于 768px 时自动折叠，中间 GridPanel 统计卡片随宽度自动调整 Span 列数，下方 Table 使用 ColumnsMode.Fill 自适应铺满，并集成 Chart 趋势图。"*
 
-### 示例 5：AOT 编译安全的数据绑定
-> *"我想把基于 AntdUI 的 WinForms 项目发布为 AOT 单文件程序，Table 控件该怎么绑定数据才不会被剪裁？"*
+### 示例 5：.NET 10 系统深浅色联动与 AOT 发布
+> *"如何在 .NET 10 WinForms 项目中让 AntdUI 跟随 Windows 深浅色自动切换，并配置 Table 的 AOT 零反射绑定？"*
 
 ---
 
@@ -99,17 +109,16 @@ Antd-Skill/
             ├── SKILL.md                       # ⚡ 技能主入口（快速参考、自适应铁律、速查表）
             └── references/
                 ├── adaptation.md              # 📐 自适应与响应式布局完全指南（DPI+窗口缩放）
-                ├── controls.md                # 📖 全控件属性清单（参数说明、类型、默认值与用例）
-                └── patterns.md                # 🛠️ 11大实用场景完整可运行模板
+                ├── controls.md                # 📖 全控件属性清单（60+ 控件参数、方法与枚举）
+                └── patterns.md                # 🛠️ 15 大实用场景完整可运行模板
 ```
 
 ---
 
 ## 📚 文档导航
 
-- [查看自适应与响应式完全指南 (references/adaptation.md)](.agents/skills/antdui/references/adaptation.md)
 - [查看技能主定义与速查 (SKILL.md)](.agents/skills/antdui/SKILL.md)
+- [查看自适应与响应式完全指南 (references/adaptation.md)](.agents/skills/antdui/references/adaptation.md)
 - [查看所有控件详细属性 (references/controls.md)](.agents/skills/antdui/references/controls.md)
 - [查看企业级场景代码模板 (references/patterns.md)](.agents/skills/antdui/references/patterns.md)
 - [AntdUI 官方源码仓库 (GitHub)](https://github.com/AntdUI/AntdUI)
-

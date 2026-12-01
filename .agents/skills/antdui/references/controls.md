@@ -1,7 +1,8 @@
 # AntdUI 控件完整属性参考
 
-> 文档来源：https://github.com/AntdUI/AntdUI/tree/main/doc/wiki/en/Control
-> DefaultProperty / DefaultEvent 标注为设计器默认。
+> 文档来源：https://github.com/AntdUI/AntdUI/tree/main/doc/wiki/zh/Control 与最新源码（已同步至 AntdUI `2.4.21+`）
+> `DefaultProperty` / `DefaultEvent` 标注为设计器默认属性与默认事件。
+> 所有 `IconSvg` / `ImageSvg` / `PrefixSvg` / `SuffixSvg` 均支持：**① 内置图标名称字符串**（如 `"SearchOutlined"`、`"HomeOutlined"`，自动查 `SvgDb.Custom`）、**② `AntdUI.SvgDb` 静态常量**（如 `SvgDb.IcoSuccess`）、**③ `<svg>...</svg>` 或 `base64` SVG 字符串**。
 
 ---
 
@@ -13,31 +14,27 @@
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Text` | 显示文字 | string | - |
-| `Type` | 按钮类型 | TTypeMini | Default |
-| `Shape` | 形状 | TShape | Default |
+| `Text` / `LocalizationText` | 显示文字 / 国际化文本 | string? | null |
+| `Type` | 按钮类型 | `TTypeMini` | Default |
+| `Shape` | 形状 | `TShape` | Default |
 | `Radius` | 圆角半径 | int | 6 |
-| `WaveSize` | 点击波纹大小 | int | 4 |
 | `BorderWidth` | 边框宽度 | float | 0F |
-| `AutoSize` | 自动大小 | bool | false |
-| `AutoSizeMode` | 自动大小模式 | TAutoSize | None |
-| `DisplayStyle` | 显示图标/文字/两者 | TButtonDisplayStyle | Default |
 | `Ghost` | 幽灵按钮（透明背景） | bool | false |
-| `Loading` | 加载中状态 | bool | false |
-| `ImageSvg` | SVG 图标字符串 | string? | null |
-| `Image` | 位图图标 | Image? | null |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `ForeHover` | 悬停文字颜色 | Color? | null |
-| `ForeActive` | 激活文字颜色 | Color? | null |
-| `BackColor` | 背景颜色 | Color? | null |
-| `BackExtend` | 渐变背景色（格式: `#ff0000,#0000ff`）| string? | null |
-| `BackHover` | 悬停背景色 | Color? | null |
-| `BackActive` | 激活背景色 | Color? | null |
-| `DefaultBack` | Default 类型背景色 | Color? | null |
-| `DefaultBorderColor` | Default 类型边框色 | Color? | null |
-| `BackgroundImage` | 背景图片 | Image? | null |
-| `BackgroundImageLayout` | 背景图片布局 | TFit | Fill |
-| `OriginalBackColor` | 原始背景色（禁止覆盖） | Color | Transparent |
+| `IsLink` / `ShowArrow` | 箭头链接样式 / 显示箭头 | bool | false |
+| `DisplayStyle` | 显示图标/文字/两者 | `TButtonDisplayStyle` | Default |
+| `AutoSize` / `AutoSizeMode` | 自动大小 / 模式 | bool / `TAutoSize` | false / None |
+| `Icon` / `IconSvg` | 位图图标 / SVG 图标 | Image? / string? | null |
+| `IconHover` / `IconHoverSvg` | 悬停位图 / 悬停 SVG | Image? / string? | null |
+| `IconPosition` / `IconRatio` / `IconGap` | 图标位置 / 比例 / 间距 | `TAlignMini` / float / float | Left / 0.7F / 0.25F |
+| `WaveSize` / `WaveColor` / `WaveShadow` | 点击波浪大小 / 颜色 / 投影 | int / Color? / bool | 4 / null / false |
+| `AutoToggle` / `Toggle` / `ToggleText` | 点击自动切换 / 选中状态 / 切换文字 | bool / bool / string? | false / false / null |
+| `Loading` / `LoadingValue` / `LoadingSvg` | 加载中（true 屏蔽点击）/ 进度 `0F-1F` / SVG | bool / float / string? | false / 0.3F / null |
+| `LoadingWaveValue` / `LoadingWaveColor` | 水波进度 `0F-1F` / 水波颜色 | float / Color? | 0F / null |
+| `JoinMode` | 组合模式 | `TJoinMode` | None |
+| `BackColor` / `BackExtend` / `BackHover` / `BackActive` | 背景 / 渐变 / 悬停 / 激活背景 | Color? / string? | null |
+| `ForeColor` / `ForeHover` / `ForeActive` | 文字 / 悬停 / 激活文字颜色 | Color? | null |
+
+方法：`AnimationBlink(interval, colors)`、`AnimationBlinkTransition(interval, colors)`、`StopAnimationBlink()`
 
 ```csharp
 var btn = new AntdUI.Button
@@ -45,30 +42,42 @@ var btn = new AntdUI.Button
     Text = "保存",
     Type = AntdUI.TTypeMini.Primary,
     Shape = AntdUI.TShape.Round,
-    ImageSvg = AntdUI.SvgDb.SaveOutlined,
-    Loading = false,
+    IconSvg = "SaveOutlined",
 };
 btn.Click += async (s, e) =>
 {
     btn.Loading = true;
-    await Task.Delay(1000);
+    await Task.Delay(800);
     btn.Loading = false;
-    AntdUI.Message.success(form, "保存成功");
+    AntdUI.Message.success(FindForm()!, "保存成功");
 };
 ```
 
-### FloatButton 悬浮按钮
+### ButtonShadow 阴影按钮
 
-> DefaultProperty: `Text`，DefaultEvent: `Click`
+> 继承自 `Button`，自带阴影外观。
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Type` | 类型 | TTypeMini | Default |
-| `Shape` | 形状 | TShape | Circle |
-| `ImageSvg` | SVG 图标 | string? | null |
-| `Image` | 位图图标 | Image? | null |
-| `Text` | 文字 | string? | null |
-| `Tooltip` | 悬停提示 | string? | null |
+| `Shadow` | 阴影大小 | int | - |
+| `ShadowColor` | 阴影颜色 | Color? | null |
+| `ShadowOffsetX` / `ShadowOffsetY` | 阴影 X/Y 偏移 | int | 0 |
+| `ShadowOpacity` | 阴影透明度 | float | - |
+
+### FloatButton 悬浮按钮
+
+> 静态方法：`AntdUI.FloatButton.open(new AntdUI.FloatButton.Config(...))`
+
+| `FloatButton.Config` 属性 | 说明 | 类型 | 默认值 |
+|:---|:---|:---|:---|
+| `Target` / `Form` | 所属目标 / 窗口 | Target / Form | 必填 |
+| `Btns` | 按钮配置集合 | `ConfigBtn[]` | 必填 |
+| `Call` | 点击回调 | `Action<ConfigBtn>` | 必填 |
+| `Align` | 停靠方向 | `TAlign` | BR |
+| `Size` / `Gap` / `MarginX` / `MarginY` | 大小 / 间距 / X 边距 / Y 边距 | int | 40 / 40 / 24 / 24 |
+| `Vertical` / `TopMost` | 垂直排列 / 置顶 | bool | true / false |
+
+`ConfigBtn` 常用属性：`Name`、`Text`、`Type` (`TTypeMini`)、`IconSvg`、`Tooltip`、`Badge`、`BadgeSvg`、`Loading`、`Round`、`Enabled`。
 
 ---
 
@@ -76,64 +85,92 @@ btn.Click += async (s, e) =>
 
 ### Divider 分割线
 
-> 区隔内容的分割线
-
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Text` | 文字内容 | string | - |
-| `LocalizationText` | 🌏 国际化文字 | string? | null |
-| `Orientation` | 文字对齐方向 | TOrientation | None（居中）|
+| `Text` / `LocalizationText` | 文字内容 / 国际化 | string? | null |
+| `Orientation` | 文字对齐方向 | `TOrientation` | None（居中） |
 | `Vertical` | 是否垂直分割线 | bool | false |
 | `ColorSplit` | 分割线颜色 | Color? | null |
 
-```csharp
-var divider = new AntdUI.Divider { Text = "基本信息" };
-var vDivider = new AntdUI.Divider { Vertical = true, Height = 20 };
-```
-
 ### StackPanel 堆栈布局
 
-> 水平或垂直方向排列子控件
+> DefaultProperty: `Vertical`
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
 | `Vertical` | 是否垂直排列 | bool | false |
-| `Gap` | 子控件间距(px) | int | 0 |
-| `Wrap` | 是否换行 | bool | false |
+| `Gap` | 子控件间距（px） | int | 0 |
+| `ItemSize` | 统一子项尺寸表达式 | string? | null |
+| `AutoScroll` | 显示滚动条 | bool | false |
 | `PauseLayout` | 暂停布局更新 | bool | false |
+| `AutoContainerBgTransparent` | 内部容器背景透明 | bool | false |
 
 ### FlowPanel 流动布局
 
-> 按行自动排列，超出自动换行
+> DefaultProperty: `Align`，按行自动排列并在超宽时自动换行。
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
+| `Align` | 布局方向 | `TAlignFlow` | LeftCenter |
 | `Gap` | 间距 | int | 0 |
-| `GapRow` | 行间距 | int? | null |
-| `Wrap` | 是否换行 | bool | true |
+| `AutoScroll` | 显示滚动条 | bool | false |
 | `PauseLayout` | 暂停布局更新 | bool | false |
+| `AutoContainerBgTransparent` | 内部容器背景透明 | bool | false |
 
 ### GridPanel 格栅布局
 
-> 精确划分行列区域
+> DefaultProperty: `Span`。使用 `;` 或回车分行，空格分列；每行 `:` 前可写自定义行高（如 `"40:50% 50%;1*:33.3% 33.3% 33.3%"`）。
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Column` | 列数 | int | 2 |
+| `Span` | 栅格跨度表达式 | string | `"50% 50%;50% 50%"` |
 | `Gap` | 间距 | int | 0 |
-| `GapRow` | 行间距 | int? | null |
 | `PauseLayout` | 暂停布局更新 | bool | false |
+| 扩展属性 `Index` | 子控件排序（`grid.SetIndex(ctrl, i)`） | int | - |
+
+### VirtualPanel 虚拟化流式/瀑布流容器
+
+> 用于高性能渲染大量 `VirtualItem` 卡片，避免创建过多原生控件句柄。
+
+| 属性 | 说明 | 类型 | 默认值 |
+|:---|:---|:---|:---|
+| `Items` | 虚拟子项集合 | `VirtualCollection` | [] |
+| `Wrap` / `Waterfall` | 自动换行 / 瀑布流模式 | bool | - |
+| `Gap` / `Radius` / `Shadow` | 间距 / 圆角 / 阴影 | int | - |
+| `ShadowOpacity` / `ShadowOpacityHover` / `ShadowOpacityAnimation` | 阴影透明度及悬停动画 | float / bool | - |
+| `Empty` / `EmptyText` / `EmptyImage` | 空状态显示 / 文案 / 图片 | bool / string? / Image? | - |
+| `PauseLayout` | 暂停布局更新 | bool | false |
+
+方法：`LoadLayout()`；事件：`ItemClick`。需继承抽象类 `VirtualItem` 实现 `Size(Canvas g, VirtualPanelArgs e)` 与 `Paint(Canvas g, VirtualPanelArgs e)`。
 
 ### Splitter 分隔面板
 
-> 可拖动调整比例的分隔面板
+> 继承自 `SplitContainer`，DefaultEvent: `SplitterMoved`
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Vertical` | 是否垂直分隔 | bool | false |
-| `SplitPosition` | 分隔条位置(px) | int | - |
-| `MinSize` | 最小尺寸 | int | 20 |
-| `MaxSize` | 最大尺寸 | int | - |
+| `Orientation` | 拆分方向 | `Orientation` | Vertical |
+| `SplitterDistance` | 分隔条位置 | int | - |
+| `Panel1MinSize` / `Panel2MinSize` | Panel1 / Panel2 最小尺寸 | int | 25 |
+| `SplitterSize` / `SplitterWidth` | 滑块大小 / 拆分器粗细 | int | 20 / 4 |
+| `CollapsePanel` | 点击收起的 Panel | `ADCollapsePanel` | None |
+| `SplitPanelState` | 当前折叠状态 | bool | true |
+| `Lazy` | 延时渲染 | bool | true |
+
+方法：`Collapse()`、`Expand()`；事件：`SplitPanelStateChanged`。
+
+### DockPanel 多窗格停靠面板
+
+> IDE 风格停靠布局容器，支持停靠、浮动、自动隐藏、最大化与布局 XML 持久化。
+
+| 常用成员 | 说明 |
+|:---|:---|
+| `Locked` / `AllowMaximize` / `CycleSwitcherEnabled` | 锁定布局 / 允许最大化 / Ctrl+Tab 切换器 |
+| `AutoHideStripSize` / `SplitterSize` | 自动隐藏条尺寸 / 分隔条尺寸 |
+| `ShowContent(IDockContent, DockPosition)` | 显示并停靠内容 |
+| `ActivateContent` / `HideContent` / `AutoHideContent` / `RemoveContent` | 激活 / 隐藏 / 自动隐藏 / 移除 |
+| `GetLayoutXml()` / `LoadLayoutXml(xml, resolver)` | 导出与恢复 XML 布局 |
+| 事件：`ActiveContentChanged`、`ContentDocked`、`BeforeContentClosed`、`ContentClosed`、`MaximizedPaneChanged` | 停靠生命周期事件 |
 
 ---
 
@@ -143,27 +180,41 @@ var vDivider = new AntdUI.Divider { Vertical = true, Height = 20 };
 
 > DefaultProperty: `Items`，DefaultEvent: `ItemClick`
 
+| 属性 | 说明 | 类型 | 默认值 |
+|:---|:---|:---|:---|
+| `Items` | 数据集合 | `BreadcrumbItemCollection` | [] |
+| `Separator` | 自定义分隔符 | string | `"/"` |
+| `Gap` / `Radius` | 间距 / 圆角 | int | 12 / 4 |
+| `ForeColor` / `ForeActive` | 文字颜色 / 激活文字颜色 | Color? | null |
+
 ```csharp
 var bc = new AntdUI.Breadcrumb();
-bc.Items.Add(new AntdUI.BreadcrumbItem("首页") { ImageSvg = AntdUI.SvgDb.HomeOutlined });
+bc.Items.Add(new AntdUI.BreadcrumbItem("首页") { IconSvg = "HomeOutlined" });
 bc.Items.Add(new AntdUI.BreadcrumbItem("列表"));
-bc.Items.Add(new AntdUI.BreadcrumbItem("详情"));
 bc.ItemClick += (s, e) => Console.WriteLine(e.Item.Text);
 ```
 
 ### Dropdown 下拉菜单
 
-> DefaultProperty: `Items`，DefaultEvent: `ItemClick`
+> 继承自 `Button`，DefaultProperty: `Text`，DefaultEvent: `SelectedValueChanged`
+
+| 属性 | 说明 | 类型 | 默认值 |
+|:---|:---|:---|:---|
+| `Items` | 数据项（支持 `SelectItem`、`DividerSelectItem`、string） | `BaseCollection` | - |
+| `SelectedValue` | 选中值 | object? | null |
+| `Trigger` | 触发方式 | `Trigger` | Click |
+| `Placement` | 弹出位置 | `TAlignFrom` | BL |
+| `MaxCount` / `DropDownArrow` / `ListAutoWidth` | 最大显示行数 / 下拉箭头 / 自动宽 | int / bool / bool | 4 / false / true |
+| `ClickEnd` / `Empty` | 仅末端可点 / 空列表也下拉 | bool | false |
+
+事件：`SelectedValueChanged`、`ItemClick`、`DrawItem`
 
 ```csharp
-var dd = new AntdUI.Dropdown
-{
-    Text = "更多操作",
-    Type = AntdUI.TTypeMini.Default,
-};
-dd.Items.Add(new AntdUI.MenuItem("编辑") { ImageSvg = AntdUI.SvgDb.EditOutlined });
-dd.Items.Add(new AntdUI.MenuItem("删除") { ImageSvg = AntdUI.SvgDb.DeleteOutlined });
-dd.ItemClick += (s, e) => Console.WriteLine(e.Item.Text);
+var dd = new AntdUI.Dropdown { Text = "更多操作" };
+dd.Items.Add(new AntdUI.SelectItem("编辑", "edit").SetIcon("EditOutlined"));
+dd.Items.Add(new AntdUI.DividerSelectItem());
+dd.Items.Add(new AntdUI.SelectItem("删除", "delete").SetIcon("DeleteOutlined"));
+dd.SelectedValueChanged += (s, e) => Console.WriteLine(e.Value);
 ```
 
 ### Menu 导航菜单
@@ -172,144 +223,86 @@ dd.ItemClick += (s, e) => Console.WriteLine(e.Item.Text);
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Collapsed` | 折叠状态 | bool | false |
-| `CollapsedWidth` | 折叠宽度 | int | 48 |
+| `Items` | 菜单集合（`MenuItem`） | `MenuItemCollection` | [] |
+| `Mode` | 菜单类型 | `TMenuMode` | Inline |
+| `Collapsed` / `AutoCollapse` | 是否折叠 / 自动折叠 | bool | false |
 | `Unique` | 只保持一个子菜单展开 | bool | false |
-| `Trigger` | 触发方式 | Trigger | Hover |
-| `Indent` | 树形缩进 | bool | false |
-| `InlineIndent` | 缩进宽度 | int? | null |
-| `Gap` | 菜单项间距 | int? | null |
-| `Radius` | 圆角 | int | 6 |
-| `Round` | 圆角样式 | bool | false |
-| `FocusMode` | 焦点指示模式 | TFocusMode | None |
-| `FocusModeColor` | 焦点指示颜色 | Color? | null |
-| `FocusModeAlign` | 焦点指示位置 | TAlignMini | None |
-| `ShowSubBack` | 显示子菜单背景 | bool | false |
-| `IconRatio` | 图标比例 | float | 1.2F |
-| `MouseRightCtrl` | 鼠标右键控制 | bool | true |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `ForeActive` | 激活文字颜色 | Color? | null |
-| `BackHover` | 悬停背景色 | Color? | null |
-| `BackActive` | 激活背景色 | Color? | null |
+| `Trigger` | 下拉触发方式（支持 Click 折叠菜单和子菜单） | `Trigger` | Hover |
+| `Indent` / `InlineIndent` | 树形缩进 / 缩进宽度 | bool / int? | false / null |
+| `HorizontalAlign` | 水平对齐（水平模式） | `TOrientation` | Left |
+| `FocusMode` / `FocusModeAlign` / `FocusModeColor` | 焦点指示模式 / 方向 / 颜色 | `TFocusMode` / `TAlignMini` / Color? | None / None / null |
+| `Radius` / `Round` / `ShowSubBack` | 圆角 / 胶囊 / 子菜单背景 | int / bool / bool | 6 / false / false |
 
-```csharp
-var menu = new AntdUI.Menu { Dock = DockStyle.Left, Width = 220 };
-menu.Items.Add(new AntdUI.MenuItem("首页") { ImageSvg = AntdUI.SvgDb.HomeOutlined });
-var sys = new AntdUI.MenuItem("系统设置") { ImageSvg = AntdUI.SvgDb.SettingOutlined };
-sys.Sub.Add(new AntdUI.MenuItem("用户管理") { ImageSvg = AntdUI.SvgDb.UserOutlined });
-sys.Sub.Add(new AntdUI.MenuItem("角色管理") { ImageSvg = AntdUI.SvgDb.TeamOutlined });
-menu.Items.Add(sys);
-menu.SelectChanged += (s, e) => LoadPage(e.Item.Text);
-```
+事件：`SelectChanged(sender, MenuSelectEventArgs e)`（通过 `e.Value` 取 `MenuItem`）、`ItemClick`、`SelectChanging`、`CustomButtonClick`、`ItemPaintBegin`、`ItemPaint`、`NonItemClick`
 
-### PageHeader 页头
+`MenuItem` 常用属性/链式方法：`Text`、`IconSvg`、`SubText`、`RightText`、`Reverse`、`Sub`、`Badge`、`SetIcon`、`SetSub`、`SetRightText`、`SetBadge`。
+
+### PageHeader 页头（替代已移除的 WindowBar）
+
+> DefaultProperty: `Text`，DefaultEvent: `Click`
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Title` | 标题 | string | - |
-| `SubTitle` | 副标题 | string? | null |
-| `ShowBack` | 是否显示返回按钮 | bool | false |
-| `Ghost` | 幽灵模式（透明背景）| bool | true |
+| `Text` / `SubText` / `Description` | 标题 / 副标题 / 描述 | string? | null |
+| `ShowBack` / `BackIcon` | 显示返回按钮 / 返回图标 | bool / string? | false / null |
+| `ShowIcon` / `Icon` / `IconSvg` | 显示图标 / 位图 / SVG | bool / Image? / string? | false / null |
+| `ShowButton` / `MaximizeBox` / `MinimizeBox` / `FullBox` | 显示标题栏控制按钮（替代 WindowBar） | bool | false / true / true / false |
+| `DragMove` / `EnableDoubleClickMaximize` | 允许拖拽移动窗体 / 双击最大化 | bool | true |
+| `Loading` / `LoadingSvg` / `LoadingIcon` | 加载状态 / 加载图标 | bool / string? / Image? | false / null |
+| `DividerShow` / `DividerColor` / `DividerThickness` | 显示底部分割线 / 颜色 / 粗细 | bool / Color? / float | false / null / 1F |
+| `Mode` | 色彩模式 | `TAMode` | Auto |
 
-### TabHeader 标签页头
+### TabHeader 多标签页头
 
-> 独立的标签切换头部控件
+> 继承自 `PageHeader`，DefaultProperty: `SelectedIndex`，DefaultEvent: `TabChanged`。
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Type` | 类型 | TTabType | Line |
-| `Gap` | 间距 | int | 0 |
-| `Centered` | 居中显示 | bool | false |
+| `Items` | 标签集合（`TagTabItem`） | `TagTabItem[]` | [] |
+| `SelectedIndex` / `SelectedItem` | 选中索引 / 选中项 | int / `TagTabItem?` | 0 / null |
+| `ShowAdd` / `AddIconSvg` | 显示新建按钮 / 按钮 SVG | bool / string? | false / null |
+| `DragSort` | 允许拖拽排序 | bool | false |
+
+方法：`AddTab`、`InsertTab`、`RemoveTab`、`Select`；事件：`AddClick`、`TabChanged`、`TabSelectedItemChanged`、`TabClosing`。
 
 ### Pagination 分页
 
-> DefaultProperty: `Total`，DefaultEvent: `PageChanged`
+> DefaultProperty: `Current`，DefaultEvent: `ValueChanged`
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Total` | 总条数 | int | 0 |
-| `PageSize` | 每页条数 | int | 10 |
-| `Current` | 当前页（从1开始）| int | 1 |
-| `ShowSizeChanger` | 显示每页条数切换 | bool | false |
-| `ShowQuickJumper` | 显示快速跳转 | bool | false |
-| `ShowTotal` | 显示总条数文字 | bool | true |
+| `Total` / `PageSize` / `Current` | 数据总数 / 每页条数 / 当前页 | int | 0 / 10 / 1 |
+| `PageTotal` | 总页数（只读） | int | 1 |
+| `ShowSizeChanger` / `PageSizeOptions` | 显示每页条数切换 / 可选条数数组 | bool / int[]? | false / null |
+| `TextDesc` | 主动显示描述（非空时 `ShowTotalChanged` 失效） | string? | null |
+| `ForeColor` / `Fill` / `Radius` | 文字色 / 主题填充色 / 圆角 | Color? / Color? / int | null / null / 6 |
 
-```csharp
-var pager = new AntdUI.Pagination
-{
-    Total = 500,
-    PageSize = 20,
-    Current = 1,
-    ShowSizeChanger = true,
-    ShowQuickJumper = true,
-};
-pager.PageChanged += (s, e) => LoadData(e.Current, e.PageSize);
-```
+方法：`InitData(current, pageSize)`；事件：`ValueChanged(sender, PagePageEventArgs e)`（`e.Current`、`e.Total`、`e.PageSize`、`e.PageTotal`）、`ShowTotalChanged`。
 
 ### Steps 步骤条
 
-> DefaultProperty: `Items`，DefaultEvent: `ItemClick`
+> DefaultProperty: `Current`，DefaultEvent: `ItemClick`
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Current` | 当前步骤（从0开始）| int | 0 |
-| `Vertical` | 是否垂直方向 | bool | false |
-| `Type` | 类型 | TStepType | Default |
+| `Items` | 步骤项集合（`StepsItem[]`） | `StepsItem[]` | [] |
+| `Current` / `Status` | 当前步骤（从 0 开始）/ 状态 | int / `TStepState` | 0 / Process |
+| `Vertical` | 垂直方向 | bool | false |
+| `MilestoneMode` / `MilestoneType` / `MilestoneAnimation` | 里程碑模式 / 时间类型 / 动画 | bool / `TMilestoneType` / bool | false / Day / true |
 
-```csharp
-var steps = new AntdUI.Steps { Current = 1 };
-steps.Items.Add(new AntdUI.StepItem
-{
-    Title = "第一步",
-    Description = "已完成",
-    Status = AntdUI.TStepStatus.Finish,
-});
-steps.Items.Add(new AntdUI.StepItem
-{
-    Title = "第二步",
-    Description = "进行中",
-    Status = AntdUI.TStepStatus.Process,
-});
-steps.Items.Add(new AntdUI.StepItem
-{
-    Title = "第三步",
-    Description = "待处理",
-    Status = AntdUI.TStepStatus.Wait,
-});
-```
+### OutlookBar / Ribbon 导航栏
+
+- **`OutlookBar`**：Outlook 风格左侧可折叠分组导航栏。属性：`HeaderHeight`、`ItemHeight`、`FooterHeight`、`Expanded`、`CollapsedWidth`、`SelectedIndex`、`PanelsVisible`；事件：`SelectedPanelChanged`、`ExpandedChanged`、`ItemClick`、`SelectedItemChanged`。
+- **`Ribbon`**：Office 风格顶部功能区容器（`RibbonTabPage` / `RibbonItemGroup` / `RibbonItem`）。属性：`TabHeight`、`QuickAccessHeight`、`ContentHeight`、`ShowCollapseToggle`、`Collapsed`、`SelectedIndex`；方法：`GetPreferredHeight()`；事件：`SelectedTabChanged`、`CollapsedChanged`、`ItemClick`。
 
 ---
 
 ## 四、数据录入控件（Data Entry）
 
-### Checkbox 复选框
+### Checkbox & HyperlinkCheckbox
 
-> DefaultProperty: `Checked`，DefaultEvent: `CheckedChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 文字标签 | string? | null |
-| `Checked` | 选中状态 | bool | false |
-| `IndeterminateState` | 半选状态 | bool | false |
-| `AutoSize` | 自动大小 | bool | false |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `Fill` | 填充颜色 | Color? | null |
-
-```csharp
-// 单个复选框
-var cb = new AntdUI.Checkbox { Text = "记住密码" };
-cb.CheckedChanged += (s, e) => Config.RememberPwd = cb.Checked;
-
-// CheckboxGroup（批量选项）
-var cbGroup = new AntdUI.CheckboxGroup();
-cbGroup.Items.Add(new AntdUI.CheckboxItem("苹果", "apple"));
-cbGroup.Items.Add(new AntdUI.CheckboxItem("香蕉", "banana"));
-cbGroup.Items.Add(new AntdUI.CheckboxItem("橙子", "orange"));
-cbGroup.ValueChanged += (s, e) =>
-{
-    // cbGroup.Values 为已选 value 列表
-};
-```
+- **`Checkbox`**：DefaultProperty `Checked`，DefaultEvent `CheckedChanged(sender, BoolEventArgs e)`。属性：`Text`、`Checked`、`AutoCheck`、`CheckState`（支持半选 `Indeterminate`）、`AutoSize`、`Fill`、`ForeColor`。
+- **`HyperlinkCheckbox`**：带超链接文本的复选框（如“我已阅读并同意《用户协议》”）。
 
 ### ColorPicker 颜色选择器
 
@@ -317,66 +310,19 @@ cbGroup.ValueChanged += (s, e) =>
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Value` | 当前颜色 | Color | - |
-| `ShowText` | 是否显示颜色值文字 | bool | true |
-| `Format` | 颜色格式 | TColorFormat | Hex |
-| `AllowClear` | 允许清除 | bool | false |
+| `Value` | 当前颜色 | Color | 主题色 |
+| `Mode` | 颜色格式 | `TColorMode` | Hex（`Hex` / `Rgb`） |
+| `ShowText` / `AllowClear` / `DisabledAlpha` | 显示 Hex 文本 / 允许清除 / 禁用透明度 | bool | false / false / false |
+| `Presets` | 预设颜色数组 | `Color[]?` | null |
+| `Trigger` / `Placement` | 触发方式 / 弹出方向 | `Trigger` / `TAlignFrom` | Click / BL |
 
-```csharp
-var cp = new AntdUI.ColorPicker { Value = Color.Blue };
-cp.ValueChanged += (s, e) => ApplyColor(cp.Value);
-```
+方法：`ClearValue()`；事件：`ValueChanged`、`ValueFormatChanged`。
 
-### DatePicker 日期选择器
+### DatePicker & DatePickerRange & TimePicker
 
-> DefaultProperty: `Value`，DefaultEvent: `ValueChanged`，继承自 Input
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Format` | 格式字符串 | string | "yyyy-MM-dd" |
-| `Value` | 当前日期 | DateTime? | null |
-| `MinDate` | 最小可选日期 | DateTime? | null |
-| `MaxDate` | 最大可选日期 | DateTime? | null |
-| `Placement` | 弹出位置 | TAlignFrom | BL |
-| `ShowIcon` | 显示日历图标 | bool | true |
-| `DropDownArrow` | 显示下拉箭头 | bool | false |
-| `Presets` | 预设快捷选项 | BaseCollection | - |
-| `BadgeAction` | 日期徽标回调 | Func<DateTime[], List<DateBadge>?>? | null |
-
-```csharp
-var dp = new AntdUI.DatePicker
-{
-    Format = "yyyy-MM-dd",
-    MinDate = new DateTime(2020, 1, 1),
-    MaxDate = DateTime.Now,
-    AllowClear = true,
-};
-// 带时间
-dp.Format = "yyyy-MM-dd HH:mm:ss";
-dp.ValueChanged += (s, e) => Console.WriteLine(dp.Value);
-```
-
-### DatePickerRange 日期范围
-
-> DefaultEvent: `ValueChanged`，继承自 Input
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Format` | 格式 | string | "yyyy-MM-dd" |
-| `Value` | 日期范围 | DateTime[]? | null（[开始, 结束]）|
-| `Separator` | 分隔符文字 | string | "至" |
-
-```csharp
-var dr = new AntdUI.DatePickerRange { Format = "yyyy-MM-dd" };
-dr.ValueChanged += (s, e) =>
-{
-    if (dr.Value?.Length == 2)
-    {
-        var start = dr.Value[0];
-        var end   = dr.Value[1];
-    }
-};
-```
+- **`DatePicker`**（继承 `Input`）：`Value` (`DateTime?`)、`Format` (`"yyyy-MM-dd"` 或 `"yyyy-MM-dd HH:mm:ss"`)、`MinDate`、`MaxDate`、`Picker` (`TDatePicker`: Date/Month/Year)、`ShowIcon`、`ShowButtonToDay`、`Presets`、`BadgeAction`；方法 `ValueToString()`；事件 `ValueChanged`、`PresetsClickChanged`、`ExpandDropChanged`。
+- **`DatePickerRange`**（继承 `Input`）：`Value` (`DateTime[]?`)、`PlaceholderStart`、`PlaceholderEnd`、`SwapSvg`、`InteractiveReset`；事件 `ValueChanged`。
+- **`TimePicker`**（继承 `Input`）：`Value` (`TimeSpan` / `TimeSpan?`)、`Format` (`"HH:mm:ss"`)、`ShowButtonNow`、`ValueTimeHorizontal`；方法 `ValueToString()`；事件 `ValueChanged`。
 
 ### Input 输入框
 
@@ -384,694 +330,153 @@ dr.ValueChanged += (s, e) =>
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Text` | 文本内容 | string | - |
-| `PlaceholderText` | 占位符 | string? | null |
-| `PlaceholderColor` | 占位符颜色 | Color? | null |
-| `AllowClear` | 显示清除按钮 | bool | false |
-| `ReadOnly` | 只读 | bool | false |
-| `Multiline` | 多行模式 | bool | false |
-| `WordWrap` | 自动换行（多行）| bool | true |
-| `MaxLength` | 最大字符数 | int | - |
-| `TextAlign` | 文字对齐 | HorizontalAlignment | Left |
-| `UseSystemPasswordChar` | 密码框模式 | bool | false |
-| `PasswordChar` | 自定义密码字符 | char | (char)0 |
-| `PasswordCopy` | 密码可复制 | bool | false |
-| `Radius` | 圆角 | int | 6 |
-| `Round` | 胶囊形圆角 | bool | false |
-| `Status` | 验证状态 | TType | None |
-| `Variant` | 样式变体 | TVariant | Outlined |
-| `BorderWidth` | 边框宽度 | float | 1F |
-| `BorderColor` | 边框颜色 | Color? | null |
-| `BorderHover` | 悬停边框颜色 | Color? | null |
-| `BorderActive` | 激活边框颜色 | Color? | null |
-| `CaretColor` | 光标颜色 | Color? | null |
-| `CaretSpeed` | 光标闪烁速度(ms) | int | 1000 |
-| `SelectionColor` | 选中文字背景色 | Color | 102, 0, 127, 255 |
-| `AutoScroll` | 显示滚动条（多行）| bool | false |
-| `ImeMode` | 输入法模式 | ImeMode | NoControl |
-| `AcceptsTab` | 多行中允许 Tab | bool | false |
-| `LineHeight` | 多行行高 | int | 0 |
-| `WaveSize` | 点击波纹 | int | 4 |
-| `Prefix` | 前缀文字 | string? | null |
-| `Suffix` | 后缀文字 | string? | null |
-| `PrefixText` | 前缀文字（组合框）| string? | null |
-| `SuffixText` | 后缀文字（组合框）| string? | null |
-| `PrefixIcon` | 前缀图标 | Image? | null |
-| `SuffixIcon` | 后缀图标 | Image? | null |
-| `PrefixSvg` | 前缀 SVG 图标 | string? | null |
-| `SuffixSvg` | 后缀 SVG 图标 | string? | null |
+| `Text` / `PlaceholderText` | 文本 / 占位符 | string / string? | "" / null |
+| `AllowClear` / `ReadOnly` | 清除按钮 / 只读 | bool | false |
+| `Multiline` / `WordWrap` / `AutoScroll` | 多行 / 自动换行 / 滚动条 | bool | false / true / false |
+| `AcceptsTab` / `AcceptsEnter` / `AcceptsEscape` | 允许 Tab / 回车 / Esc | bool | false |
+| `UseSystemPasswordChar` / `PasswordChar` / `PasswordCopy` / `PasswordPaste` | 密码框相关 | bool / char | false / `\0` / false / true |
+| `Status` / `Variant` | 校验状态 (`TType`) / 变体 (`TVariant`: Outlined/Underlined) | `TType` / `TVariant` | None / Outlined |
+| `Radius` / `Round` / `BorderWidth` | 圆角 / 胶囊 / 边框宽 | int / bool / float | 6 / false / 1F |
+| `Prefix` / `PrefixSvg` / `PrefixText` | 前缀图 / SVG / 组合文本 | Image? / string? | null |
+| `Suffix` / `SuffixSvg` / `SuffixText` | 后缀图 / SVG / 组合文本 | Image? / string? | null |
+| `Loading` / `LoadingValue` / `LoadingWaveValue` | 加载状态 / 进度 / 水波进度 | bool / float / float | false / 0.3F / 0F |
+| `JoinMode` | 组合模式 | `TJoinMode` | None |
 
-```csharp
-// 搜索框
-var searchInput = new AntdUI.Input
-{
-    PlaceholderText = "搜索...",
-    SuffixSvg = AntdUI.SvgDb.SearchOutlined,
-    AllowClear = true,
-    Radius = 20,
-    Round = true,
-};
+### InputNumber & SelectNumber
 
-// 前缀组合框（Addon）
-var addonInput = new AntdUI.Input
-{
-    PrefixText = "https://",
-    SuffixText = ".com",
-    PlaceholderText = "输入域名",
-};
+- **`InputNumber`**（继承 `Input`）：`Value` (`decimal`)、`Minimum` / `Maximum` (`decimal?`)、`Increment` (`decimal`, 默认 1)、`DecimalPlaces`、`ThousandsSeparator`、`Hexadecimal`、`ShowControl`、`AlwaysShowControl`、`KeyboardModifyEnabled`、`WheelModifyEnabled`；事件 `ValueChanged`、`ValueFormatter`。
+- **`SelectNumber`**：数字下拉选择器，属性与 `InputNumber` 基本一致并带下拉列表与 `SelectedIndexChanged`、`PrefixClick`、`SuffixClick`、`ClearClick`、`DrawItem` 事件。
 
-// 验证失败状态
-input.Status = AntdUI.TType.Error;
-// 验证成功
-input.Status = AntdUI.TType.Success;
-// 清除验证状态
-input.Status = AntdUI.TType.None;
-```
+### Radio / Rate / Switch
 
-### InputNumber 数字输入框
+- **`Radio`**：DefaultProperty `Checked`，DefaultEvent `CheckedChanged`。同一容器内的多个 `Radio` 自动互斥。
+- **`Rate`**：`Value` (`float`), `Count` (5), `AllowHalf`, `AllowClear`, `Character` (自定义 SVG), `Tooltips` (`string[]?`)；事件 `ValueChanged`。
+- **`Switch`**：`Checked`, `AutoCheck`, `CheckedText`, `UnCheckedText`, `Loading`, `WaveSize`, `Gap`；事件 `CheckedChanged`。
 
-> DefaultProperty: `Value`，DefaultEvent: `ValueChanged`，继承自 Input
+### Select & SelectMultiple
+
+- **`Select`**（继承 `Input`）：`Items`（支持 `SelectItem`、`DividerSelectItem`、string）、`SelectedIndex` (`int`)、`SelectedValue` (`object?`)、`MaxCount` (4)、`Placement` (`TAlignFrom.BL`)、`List`、`ListAutoWidth`、`ClickEnd`、`Empty`、`WheelModifyEnabled`、`EnterDropDown`、`ArrowKeyDropDown`、`DropDownRadius`、`AutoPrefixSvg`、`CloseIcon`；事件 `SelectedIndexChanged`、`SelectedValueChanged`、`SelectedIndexsChanged`、`FilterChanged`、`ClosedItem`、`DrawItem`。
+- **`SelectMultiple`**（继承 `Input`）：`Items` (`object[]`)、`SelectedValue` (`object[]`)、`AutoHeight`、`CanDelete`、`CheckMode`、`MaxChoiceCount`、`ListAutoWidth`、`MaxCount`、`Placement`；方法 `SelectAllItems()`、`ClearSelect()`；事件 `SelectedValueChanged`。
+
+### Slider & SliderRange
+
+- **`Slider`**：`Value` (`int`), `MinValue` (0), `MaxValue` (100), `Increment` (`int`, 步长 >=1), `Dots`, `Marks` (`SliderMarkItem[]`), `Align` (`TAlignMini`), `ShowValue`, `KeyboardModifyEnabled`, `WheelModifyEnabled`；事件 `ValueChanged`、`ValueFormatChanged`。
+- **`SliderRange`**（继承 `Slider`）：双滑块范围选择，新增 `Value2` (`int`) 与 `Value2Changed` 事件。
+
+### Transfer 穿梭框
+
+属性：`Items`、`SourceTitle`、`TargetTitle`；方法：`Reload()`、`GetSourceItems()`、`GetTargetItems()`、`SetSourceSearchText()`、`SetTargetSearchText()`、`SetTargetItems(...)`。
+
+### UploadDragger 拖拽上传
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Value` | 当前值 | decimal | 0 |
-| `Minimum` | 最小值 | decimal | 0 |
-| `Maximum` | 最大值 | decimal | 100 |
-| `Step` | 步进值 | decimal | 1 |
-| `DecimalPlaces` | 小数位数 | int | 0 |
-| `ShowControl` | 显示加减按钮 | bool | true |
-| `WheelModifyEnabled` | 滚轮修改值 | bool | true |
+| `Text` / `TextDesc` | 主文案 / 描述文案 | string? | null |
+| `IconSvg` | 图标 SVG | string? | `"InboxOutlined"` |
+| `Filter` / `Multiselect` / `ClickHand` | 筛选器 / 多选 / 点击上传 | string? / bool / bool | null / true / true |
 
-```csharp
-var numInput = new AntdUI.InputNumber
-{
-    Minimum = 1,
-    Maximum = 999,
-    Value = 10,
-    Step = 1,
-    DecimalPlaces = 0,
-};
-numInput.ValueChanged += (s, e) => Console.WriteLine(numInput.Value);
-```
+方法：`ManualSelection()`、`SetFilter(FilterType)`；事件：`DragChanged(sender, StringsEventArgs e)`（`e.Value` 为 `string[]` 文件路径数组）。
 
-### Radio 单选框
+### PuzzleCaptcha 滑块拼图验证码
 
-> DefaultProperty: `Checked`，DefaultEvent: `CheckedChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 文字标签 | string? | null |
-| `Checked` | 是否选中 | bool | false |
-| `AutoSize` | 自动大小 | bool | false |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `Fill` | 填充颜色 | Color? | null |
-
-```csharp
-// RadioGroup（推荐）
-var rg = new AntdUI.RadioGroup();
-rg.Items.Add(new AntdUI.RadioItem("男", "male"));
-rg.Items.Add(new AntdUI.RadioItem("女", "female"));
-rg.ValueChanged += (s, e) => Console.WriteLine(rg.Value); // "male" or "female"
-
-// 独立 Radio（需手动维护互斥）
-var r1 = new AntdUI.Radio { Text = "选项A", Checked = true };
-var r2 = new AntdUI.Radio { Text = "选项B" };
-```
-
-### Rate 评分
-
-> DefaultProperty: `Value`，DefaultEvent: `ValueChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Value` | 当前评分 | float | 0 |
-| `Count` | 总星数 | int | 5 |
-| `AllowHalf` | 允许半星 | bool | false |
-| `AllowClear` | 点击已选清除 | bool | true |
-| `ReadOnly` | 只读 | bool | false |
-| `Fill` | 填充颜色 | Color? | null |
-
-```csharp
-var rate = new AntdUI.Rate
-{
-    Count = 5,
-    Value = 3.5f,
-    AllowHalf = true,
-    ReadOnly = false,
-};
-rate.ValueChanged += (s, e) => Console.WriteLine($"评分: {rate.Value}");
-```
-
-### Select 下拉选择
-
-> DefaultProperty: `Text`，DefaultEvent: `SelectedIndexChanged`，继承自 Input
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `MaxCount` | 下拉列表最多显示行 | int | 4 |
-| `Placement` | 弹出位置 | TAlignFrom | BL |
-| `List` | 列表样式（类似 Dropdown）| bool | false |
-| `ListAutoWidth` | 列表自动宽度 | bool | false |
-| `DropDownRadius` | 下拉圆角 | int? | null |
-| `DropDownArrow` | 显示下拉箭头 | bool | false |
-| `DropDownPadding` | 下拉内边距 | Size | 12, 5 |
-| `DropDownTextAlign` | 下拉文字对齐 | TAlign | Left |
-| `CloseIcon` | 显示关闭图标 | bool | false |
-| `AutoText` | 自动设置文字 | bool | true |
-| `WheelModifyEnabled` | 滚轮切换选项 | bool | true |
-| `Empty` | 空数据仍然显示下拉 | bool | false |
-
-```csharp
-var select = new AntdUI.Select
-{
-    PlaceholderText = "请选择城市",
-    AllowClear = true,
-    MaxCount = 8,
-};
-// 普通选项
-select.Items.Add(new AntdUI.SelectItem("北京", "bj"));
-select.Items.Add(new AntdUI.SelectItem("上海", "sh"));
-// 分组标题（不可选）
-select.Items.Add(new AntdUI.SelectItem("其他城市") { Sub = true });
-select.Items.Add(new AntdUI.SelectItem("广州", "gz"));
-
-// 读取选中值
-select.SelectedIndexChanged += (s, e) =>
-{
-    string val  = (string)select.Value;     // value
-    string text = select.Text;              // text
-};
-```
-
-### Slider 滑块
-
-> DefaultProperty: `Value`，DefaultEvent: `ValueChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Value` | 当前值 | int | 0 |
-| `MinValue` | 最小值 | int | 0 |
-| `MaxValue` | 最大值 | int | 100 |
-| `Align` | 方向 | TAlignMini | - |
-| `Fill` | 进度颜色 | Color? | null |
-| `FillHover` | 悬停颜色 | Color? | null |
-| `FillActive` | 激活颜色 | Color? | null |
-| `TrackColor` | 轨道颜色 | Color? | null |
-| `ShowTooltip` | 拖动时显示提示 | bool | true |
-
-```csharp
-var slider = new AntdUI.Slider
-{
-    MinValue = 0,
-    MaxValue = 100,
-    Value = 60,
-    Align = AntdUI.TAlignMini.Left, // 横向
-};
-slider.ValueChanged += (s, e) => Console.WriteLine(slider.Value);
-```
-
-### Switch 开关
-
-> DefaultProperty: `Checked`，DefaultEvent: `CheckedChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Checked` | 选中状态 | bool | false |
-| `CheckedText` | 选中时文字 | string? | null |
-| `UnCheckedText` | 未选中时文字 | string? | null |
-| `Loading` | 加载状态 | bool | false |
-| `Fill` | 选中填充色 | Color? | null |
-| `FillHover` | 悬停填充色 | Color? | null |
-| `ForeColor` | 文字颜色 | Color? | null |
-
-```csharp
-var sw = new AntdUI.Switch
-{
-    Checked = false,
-    CheckedText = "开",
-    UnCheckedText = "关",
-};
-sw.CheckedChanged += (s, e) => Console.WriteLine($"开关: {sw.Checked}");
-```
-
-### TimePicker 时间选择器
-
-> DefaultProperty: `Value`，DefaultEvent: `ValueChanged`，继承自 Input
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Format` | 格式 | string | "HH:mm:ss" |
-| `Value` | 当前时间 | TimeSpan? | null |
-| `MinTime` | 最小时间 | TimeSpan? | null |
-| `MaxTime` | 最大时间 | TimeSpan? | null |
-| `ShowIcon` | 显示时钟图标 | bool | true |
-
-```csharp
-var tp = new AntdUI.TimePicker
-{
-    Format = "HH:mm",
-    Value = new TimeSpan(9, 0, 0),
-};
-tp.ValueChanged += (s, e) => Console.WriteLine(tp.Value);
-```
-
-### Upload 上传
-
-> DefaultEvent: `FileSelected`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 按钮文字 | string | "点击上传" |
-| `Accept` | 文件过滤器 | string? | null |
-| `Multiple` | 是否多选 | bool | false |
-| `Directory` | 是否选择文件夹 | bool | false |
-| `ImageMode` | 图片上传模式 | bool | false |
-
-```csharp
-var upload = new AntdUI.Upload
-{
-    Accept = "图片文件|*.jpg;*.png;*.gif",
-    Multiple = true,
-    ImageMode = true,
-};
-upload.FileSelected += (s, e) =>
-{
-    foreach (var file in e.Files)
-    {
-        Console.WriteLine(file.FullName);
-    }
-};
-```
-
-### InputTag 标签输入
-
-> 输入并回车生成标签
-
-```csharp
-var inputTag = new AntdUI.InputTag
-{
-    PlaceholderText = "输入后按 Enter 添加标签",
-    AllowClear = true,
-};
-// inputTag.Values 为当前所有标签字符串列表
-```
+属性：`Image`、`PuzzleSize`；方法：`ResetPuzzle()`；事件：`StateChanged`、`VerificationCompleted(sender, PuzzleCaptchaEventArgs e)`（`e.Success`）。
 
 ---
 
 ## 五、数据展示控件（Data Display）
 
-### Avatar 头像
+### Avatar / Badge / Calendar / Carousel
 
-> DefaultProperty: `Image`，DefaultEvent: `Click`
+- **`Avatar`**：`Text`, `Image`, `ImageSvg`, `ImageFit` (`TFit.Cover`), `Round`, `Radius`, `Square`, `Loading`, `LoadingProgress`, `EnableHover`, `HoverImageSvg`, `PlayGIF`, `Shadow` 系列。
+- **`Badge`**：`Text`, `State` (`TState`: Primary/Default/Success/Error/Processing/Warn), `Fill`, `ForeColor`, `DotRatio` (0.4F), `Gap`, `AutoSize`。
+- **`Calendar`**：`Value` (`DateTime`), `MinDate`, `MaxDate`, `ShowButtonToDay`, `ShowChinese`, `Full`, `Radius`, `BadgeAction`；方法 `LoadBadge`、`SetBadge`、`SetMinMax`；事件 `DateChanged`。
+- **`Carousel`**：`Image` (`CarouselItemCollection`), `ImageFit` (`TFit.Cover`), `Autoplay`, `Autodelay` (4s), `SelectIndex`, `DotPosition` (`TAlignMini`), `DotSize`, `DotFocusedColor`, `Touch`；事件 `SelectIndexChanged`。
 
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 文字头像内容 | string? | null |
-| `Image` | 图片 | Image? | null |
-| `ImageSvg` | SVG 图标 | string? | null |
-| `Shape` | 形状 | TShape | Circle |
-| `Radius` | 圆角（Square时）| int | 6 |
-| `BackColor` | 背景色 | Color | Transparent |
-| `BorderWidth` | 边框宽度 | float | 0F |
-| `BorderColor` | 边框颜色 | Color | 246, 248, 250 |
-| `ImgFit` | 图片填充模式 | TFit | Cover |
+### Collapse & CollapseGroup 折叠面板
 
-```csharp
-var avatar = new AntdUI.Avatar
-{
-    Text = "张",
-    Shape = AntdUI.TShape.Circle,
-    BackColor = Color.FromArgb(0x1677ff),
-    ForeColor = Color.White,
-    Size = new Size(40, 40),
-};
-```
+- **`Collapse`**：`Items` (`CollapseItemCollection` of `CollapseItem`), `Unique`, `UniqueFull`, `EnableResizing`, `ResizingLineColor`, `ResizingLineThickness`, `AnimationSpeed` (100), `HeaderPadding`, `ContentPadding`, `HeaderBg`；事件 `ExpandChanged`、`ExpandingChanged`、`ButtonClick`。
+- **`CollapseGroup`**：支持分组与多列（`ColumnCount`、`Unique`）及带输入/开关的子按钮（`CollapseGroupButton`）。
 
-### Badge 徽标
+### Descriptions 描述列表 & Statistic 统计数值
 
-> DefaultProperty: `Text`，DefaultEvent: `Click`
+- **`Descriptions`**：`Items` (`DescriptionsItemCollection`), `Title`, `TitleIconSvg`, `Column` (3), `Bordered`, `ItemLayout` (`Horizontal`/`Vertical`), `ColumnWidth` (`Auto`/`Equal`/`Content`), `Colon`。`DescriptionsItem` 支持 `Label`、`Text`、`Value`、`Format`、`Span`（<=0 铺满剩余列）、`ContentType` (`Text`/`Badge`)、`State` (`TState`)。
+- **`Statistic`**：`Text`, `Value`, `Back`, `BackExtend`, `BorderWidth`, `BorderColor`, `Radius`, `ChartPieData` (`float?`), `ChartPieColor`, `ChartPieBg`, `ChartLineData` (`double[]?`), `ChartLineColor`。
 
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Count` | 数字徽标值 | int | 0 |
-| `Dot` | 小圆点模式 | bool | false |
-| `OverflowCount` | 最大显示数（超出显示+）| int | 99 |
-| `ShowZero` | Count=0 时是否显示 | bool | false |
-| `Status` | 状态点类型 | TType | None |
-| `Text` | 自定义文字 | string? | null |
-| `Fill` | 填充颜色 | Color? | null |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `Offset` | 位置偏移 | Point | - |
+### Chart 图表（16 种图表）
 
-```csharp
-var badge = new AntdUI.Badge { Count = 5 };
-var dotBadge = new AntdUI.Badge { Dot = true };
-var statusBadge = new AntdUI.Badge { Status = AntdUI.TType.Success, Text = "在线" };
-```
+| 属性/方法/事件 | 说明 |
+|:---|:---|
+| `ChartType` | `TChartType`: `Area`, `Bar`, `Bubble`, `Doughnut`, `HorizontalBar`, `Line`, `Pie`, `PolarArea`, `Radar`, `Scatter`, `Spline`, `SplineArea`, `StackedBar`, `StackedHorizontalBar`, `SteppedArea`, `SteppedLine` |
+| `Title` / `TitleColor` / `ShowLegend` / `ShowGrid` / `ShowAxes` | 标题 / 图例 / 网格 / 坐标轴 |
+| `ShowTooltip` / `ShowCursorAxisValue` / `EnablePieHoverValue` / `ShowRadarValues` | 悬浮提示 / 游标轴值 / 饼图悬停 / 雷达值 |
+| `EnableAnimation` / `AnimationDuration` | 动画开关与时长（默认 200ms） |
+| `AddDataset(ChartDataset)` / `RemoveDataset` / `ClearDatasets` / `RefreshChart` | 数据集管理 |
+| 事件：`PointClick`、`AreaClick`、`PointHover` | 交互事件 |
 
-### Calendar 日历
+### Markdown / ChatList / MsgList
 
-> DefaultEvent: `DateChanged`
+- **`Markdown`**：支持标题、表格、代码块（含 Diff 高亮）、引用、GitHub 提示块及 AI 流式渲染。
+  - 属性：`Text`, `AutoScroll` (true), `Selectable` (true), `BasePath`, `LinkNavigation`, `StreamInterval` (30ms) 等颜色主题属性。
+  - 方法：`SetMarkdown(md, resetScroll)`, `Append(text)`, `AppendLine(text)`, `CompleteStreaming()`, `Clear()`, `LoadDocument(path, anchor)`, `ScrollToBottom()`, `ScrollToAnchor(anchor)`, `SetImage(url, bytes)`, `Copy()`, `SelectAll()`。
+  - 事件：`LinkClick`, `ImageRequest`。
+- **`ChatList`**：聊天气泡列表（`AntdUI.Chat.TextChatItem` / `AntdUI.Chat.MdChatItem` / `TipChatItem`），支持 `AddToBottom`、`ToBottom()`、`ScrollLine`、`IconLess`、`ItemClick`、`ItemIconClick`、`ItemImageClick`。
+- **`MsgList`**：会话/消息列表（`MsgItem` 支持 `Icon`、`Name`、`Text`、`Badge`、`Count`、`Time`）；事件 `ItemSelected`、`ItemClick`、`ItemDoubleClick`、`NonItemClick`。
 
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Value` | 当前日期 | DateTime | 今天 |
-| `Mode` | 显示模式 | TCalendarMode | Month |
-| `ShowHeader` | 显示头部 | bool | true |
-| `FullScreen` | 全屏模式 | bool | true |
-| `BadgeAction` | 日期徽标回调 | Func<DateTime[], List<DateBadge>?>? | null |
+### Label / LabelTime / LabelLed / HyperlinkLabel
 
-```csharp
-var cal = new AntdUI.Calendar
-{
-    Value = DateTime.Now,
-    FullScreen = true,
-};
-cal.DateChanged += (s, e) => Console.WriteLine(cal.Value.ToShortDateString());
-```
+- **`Label`**：`Text`, `TextAlign`, `TextMultiLine` (true), `AutoSize`, `AutoEllipsis`, `ShowTooltip`, `Prefix` / `PrefixSvg` / `PrefixColor`, `Suffix` / `SuffixSvg` / `SuffixColor`, `BorderColor` / `BorderWidth` / `Radius` / `BorderAlign`, `ColorExtend`, `Shadow`, `Rotate`。
+- **`LabelTime`**：实时/格式化时间文本显示。
+- **`LabelLed`**：LED 点阵风格文本显示（`TextAlign` 等）。
+- **`HyperlinkLabel`**：支持超链接片段点击与样式定制的文本控件。
 
-### Carousel 走马灯
+### Preview / ImagePreview / Image3D
 
-> DefaultProperty: `Image`，DefaultEvent: `SelectIndexChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Autoplay` | 自动播放 | bool | false |
-| `Autodelay` | 自动切换间隔(s) | int | 4 |
-| `Touch` | 手势滑动 | bool | true |
-| `TouchOut` | 滑出边界 | bool | false |
-| `DotSize` | 指示点大小 | Size | 28×4 |
-| `DotPosition` | 指示点位置 | TAlignMini | Bottom |
-
-```csharp
-var carousel = new AntdUI.Carousel
-{
-    Dock = DockStyle.Fill,
-    Autoplay = true,
-    Autodelay = 3,
-};
-carousel.Pages.Add(new AntdUI.CarouselItem(image1));
-carousel.Pages.Add(new AntdUI.CarouselItem(image2));
-carousel.Pages.Add(new AntdUI.CarouselItem(image3));
-```
-
-### Label 文字标签
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 文字内容 | string | - |
-| `Type` | 颜色类型 | TType | None |
-| `AutoEllipsis` | 超出省略 | bool | false |
-| `AutoSize` | 自动大小 | bool | false |
-
-### Image 图片
-
-> DefaultProperty: `Image`，DefaultEvent: `Click`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Image` | 图片 | Image? | null |
-| `ImageSvg` | SVG 图标 | string? | null |
-| `ImgFit` | 填充模式 | TFit | Contain |
-| `Radius` | 圆角 | int | 0 |
-| `EnablePreview` | 点击预览大图 | bool | false |
-
-```csharp
-var img = new AntdUI.Image
-{
-    Image = Properties.Resources.Photo,
-    ImgFit = AntdUI.TFit.Contain,
-    EnablePreview = true,
-    Radius = 8,
-};
-```
-
-### Progress 进度条
-
-> DefaultProperty: `Value`，DefaultEvent: `Click`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Value` | 当前进度(0-100) | float | 0 |
-| `State` | 状态（影响颜色）| TType | None |
-| `Shape` | 形状 | TShapeProgress | Round |
-| `Fill` | 进度颜色 | Color? | null |
-| `Back` | 背景颜色 | Color? | null |
-| `Radius` | 圆角 | int | 0 |
-| `ShowTextDot` | 小数位数 | int | 0 |
-| `ShowInTaskbar` | 任务栏显示进度 | bool | false |
-| `UseSystemText` | 使用系统文字 | bool | false |
-
-```csharp
-// 线性进度条
-var progress = new AntdUI.Progress
-{
-    Value = 75,
-    State = AntdUI.TType.Success,
-    Shape = AntdUI.TShapeProgress.Round,
-};
-
-// 圆形进度条
-var circleProgress = new AntdUI.Progress
-{
-    Value = 60,
-    Shape = AntdUI.TShapeProgress.Circle,
-    Size = new Size(120, 120),
-};
-
-// 步骤进度条
-var stepsProgress = new AntdUI.Progress
-{
-    Value = 40,
-    Shape = AntdUI.TShapeProgress.Steps,
-};
-
-// 任务栏进度
-progress.ShowInTaskbar = true;
-```
-
-### QRCode 二维码
-
-> DefaultProperty: `Text`，DefaultEvent: `Click`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 二维码内容 | string | - |
-| `Fill` | 前景颜色 | Color | Black |
-| `Back` | 背景颜色 | Color | White |
-| `Level` | 纠错级别 | QRCodeLevel | M |
-| `Logo` | 中心 Logo | Image? | null |
-
-```csharp
-var qr = new AntdUI.QRCode
-{
-    Text = "https://github.com/AntdUI/AntdUI",
-    Fill = Color.Black,
-    Back = Color.White,
-    Size = new Size(200, 200),
-};
-```
+- **`Preview`**：静态方法 `AntdUI.Preview.open(new AntdUI.Preview.Config(form, images) { Loop = true, MaskClosable = true })`，支持缩放、旋转、翻转、自定义按钮及 `ImageTextContent`。
+- **`ImagePreview`**：嵌入式图片预览控件。
+- **`Image3D`**：支持 3D 翻转/倾斜、边框、`ShowText`、`TextAlign` 的图片展示控件。
 
 ### Segmented 分段控制器
 
-> DefaultProperty: `Items`，DefaultEvent: `ValueChanged`
+> DefaultProperty: `Items`，DefaultEvent: `SelectIndexChanged`
 
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Value` | 当前选中值 | object? | null |
-| `SelectedIndex` | 当前选中索引 | int | -1 |
-| `Radius` | 圆角 | int | 6 |
+属性：`Items` (`SegmentedItem[]`), `SelectIndex` (0), `TextAlign` (`TAlignFlow`), `IconAlign` (`TAlignMini`), `Full`, `Vertical`, `Radius`, `Round`, `BarPosition` (`TAlignMini`)；事件：`SelectIndexChanged(sender, IntEventArgs e)`、`ItemClick`。
 
-```csharp
-var seg = new AntdUI.Segmented();
-seg.Items.Add(new AntdUI.SegmentedItem("日", "day") { ImageSvg = AntdUI.SvgDb.CalendarOutlined });
-seg.Items.Add(new AntdUI.SegmentedItem("周", "week"));
-seg.Items.Add(new AntdUI.SegmentedItem("月", "month"));
-seg.ValueChanged += (s, e) => Console.WriteLine(seg.Value);
-```
-
-### Table 表格
+### Table & EditableTable 表格
 
 > DefaultProperty: `Columns`，DefaultEvent: `CellClick`
 
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Bordered` | 显示边框 | bool | false |
-| `FixedHeader` | 固定表头 | bool | true |
-| `VisibleHeader` | 显示表头 | bool | true |
-| `VirtualMode` | 虚拟模式 | bool | false |
-| `RowHeight` | 行高 | int? | null |
-| `RowHeightHeader` | 表头行高 | int? | null |
-| `Gap` | 内边距 | int | 12 |
-| `GapCell` | 单元格内边距 | int? | 6 |
-| `Radius` | 圆角 | int | 0 |
-| `EditMode` | 编辑模式 | TEditMode | None |
-| `ClipboardCopy` | 允许复制行 | bool | true |
-| `EnableHeaderResizing` | 可拖动调整列宽 | bool | false |
-| `ColumnDragSort` | 列拖拽排序 | bool | false |
-| `AutoSizeColumnsMode` | 列宽模式 | ColumnsMode | Auto |
-| `DefaultExpand` | 树形默认展开 | bool | false |
-| `FilterRealTime` | 过滤实时生效 | bool | false |
-| `SummaryCustomize` | 启用内置摘要定制 | bool | false |
-| `ShowTip` | 省略提示 | bool | true |
-| `ScrollBarAvoidHeader` | 滚动条避开表头 | bool | false |
+| `DataSource` | 数据源（`List<T>`、`DataTable`、或用 `Binding(BindingList<T>)`） | object? | null |
+| `Columns` | 列集合 | `ColumnCollection` | null |
+| `AutoSizeColumnsMode` | 列宽自动模式（`Auto` / `Fill`） | `ColumnsMode` | Auto |
+| `Bordered` / `BorderRenderMode` | 列边框 / 渲染模式 (`TableBorderMode`) | bool / enum | false / None |
+| `FixedHeader` / `VisibleHeader` | 固定表头 / 显示表头 | bool | true / true |
+| `VirtualMode` | 虚拟模式（大数据仅渲染可见行） | bool | false |
+| `EditMode` / `EditInputStyle` / `EditSelection` / `EditAutoHeight` | 编辑模式 / 输入样式 / 选中 / 自动行高 | enum / bool | None / Default / None / false |
+| `EnableHeaderResizing` / `ColumnDragSort` | 手动调列宽 / 列拖拽排序 | bool | false |
+| `MultipleRows` / `SelectedIndex` / `SelectedIndexs` | 多选行 / 选中索引 | bool / int / int[] | false / -1 |
+| `CellFocusedStyle` / `EnableFocusNavigation` | 焦点单元格样式 (`TableCellFocusedStyle`) / 自动跳转 | enum / bool | null / false |
+| `StackedHeaderRows` / `Summary` / `SummaryCustomize` | 堆叠表头 / 汇总栏 / 内置汇总定制 | - | null / null / false |
+| `ShowTip` / `ScrollBarAvoidHeader` | 省略提示 / 滚动条避开表头 | bool | true / false |
 
-**Column 列对象属性：**
+常用方法：`Binding(BindingList<T>)`、`Refresh()`、`SelectedIndexsReal()`、`SelectedsReal()`、`SelectedsTree()`、`GetVisibleRange()`、`ScrollLine()`、`ScrollColumn()`、`EnterEditMode()`、`ExpandAll()`、`AddMergedRegion()`、`ToDataTable()`。
 
-| 属性 | 说明 | 类型 |
-|:---|:---|:---|
-| `Key` | 数据字段名 | string |
-| `Title` | 表头显示文字 | string |
-| `Width` | 列宽(px) | int |
-| `Fixed` | 固定列 | bool |
-| `Align` | 文字对齐 | TAlign |
-| `SortOrder` | 排序方式 | SortOrder |
-| `Filterable` | 是否可过滤 | bool |
-| `ColSpan` | 合并列数 | int |
-| `GetValue` | 自定义取值委托 | Func<object,object?>? |
-| `SetValue` | 自定义设值委托 | Action<object,object?>? |
-| `Render` | 自定义渲染委托 | Action<Graphics,RectangleF,object>? |
+常用事件：`CellClick`、`CellDoubleClick`、`CellClickBegin`、`CellButtonClick(sender, TableButtonEventArgs e)`（按钮为 `e.Btn`）、`CheckedChanged`、`SetRowStyle`、`SortModeChanged`、`FilterDataChanged`、`SelectIndexChanged`、`CellBeginEdit`、`CellEndEdit`、`CellEditComplete`。
 
-```csharp
-// 完整示例
-var table = new AntdUI.Table
-{
-    Dock = DockStyle.Fill,
-    Bordered = true,
-    FixedHeader = true,
-    VirtualMode = true,           // 大数据虚拟模式
-    EnableHeaderResizing = true,
-    EditMode = AntdUI.TEditMode.DoubleClick,
-};
+**`Column` 核心属性**：`Key`、`Title`、`Width` (`string?`)、`MinWidth` / `MaxWidth` (`string?`)、`Fixed`、`Align` (`ColumnAlign`)、`ColAlign`、`SortOrder`、`SortMode`、`Filter` (`FilterOption`)、`Ellipsis`、`LineBreak`、`Wrap` / `WrapCount` / `SetWrap()`、`Render` (`Func<object?, object, int, object?>?`)、`GetValue` / `SetValue`。派生列：`ColumnCheck`、`ColumnRadio`、`ColumnSwitch`、`ColumnSort`、`ColumnSelect`。
 
-table.Columns = new AntdUI.ColumnCollection
-{
-    new AntdUI.Column("Id", "ID") { Width = 60, Fixed = true },
-    new AntdUI.Column("Name", "姓名") { Width = 120, Filterable = true },
-    new AntdUI.Column("Age", "年龄") { Width = 80, Align = AntdUI.TAlign.Right },
-    new AntdUI.Column("Status", "状态")
-    {
-        Width = 100,
-        Render = (g, rect, row) =>
-        {
-            // 自定义渲染：根据状态绘制颜色标签
-        }
-    },
-};
+**`ICell` 单元格组件**：`CellText`、`CellBadge`、`CellTag`、`CellImage`、`CellButton`、`CellLink`、`CellProgress`、`CellDivider`、`CellCheckbox`、`CellRadio`、`CellSwitch`。
 
-table.DataSource = users;
+**`EditableTable`**（继承 `Table`，PR #182）：行级编辑表格。`BuiltinActions = true` 启用内置操作列；`SetEditor(key, TEditorType).SetRequired(...).SetMaxLength(...).SetRange(...).SetItems(...)`；方法 `AddRecord`、`CopyRecord`、`BeginRowEdit`、`SaveRow`、`CancelRow`、`DeleteRow`；事件 `RowSaving`（`e.Cancel = true` 拦截）、`RowSaved`、`RowCanceled`、`RowDeleted`、`RowAdded`。
 
-// 事件
-table.CellClick    += (s, e) => { };
-table.CellDoubleClick += (s, e) => { };
-table.RowDoubleClick  += (s, e) => { };
-table.SelectChanged   += (s, e) =>
-{
-    // e.Items 为选中行列表（AllowCheck = true 时）
-};
-```
+### Tag / Timeline / Tooltip / Tree / Tour
 
-### Tag 标签
-
-> DefaultProperty: `Text`，DefaultEvent: `Click`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Text` | 文字内容 | string | - |
-| `Type` | 预设颜色类型 | TType | None |
-| `Closable` | 显示关闭按钮 | bool | false |
-| `BorderWidth` | 边框宽度 | float | 0F |
-| `Radius` | 圆角 | int | 4 |
-| `AutoSize` | 自动大小 | bool | false |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `BackColor` | 背景颜色 | Color? | null |
-| `ImageSvg` | SVG 图标 | string? | null |
-
-```csharp
-var tag1 = new AntdUI.Tag { Text = "成功", Type = AntdUI.TType.Success };
-var tag2 = new AntdUI.Tag { Text = "警告", Type = AntdUI.TType.Warn };
-var tag3 = new AntdUI.Tag { Text = "可关闭", Closable = true };
-tag3.CloseClick += (s, e) => tag3.Visible = false;
-```
-
-### Timeline 时间轴
-
-> DefaultProperty: `Items`，DefaultEvent: `ItemClick`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Items` | 时间轴数据 | TimelineItem[] | [] |
-| `Gap` | 间距 | int? | null |
-| `ForeColor` | 文字颜色 | Color? | null |
-| `FontDescription` | 描述字体 | Font? | null |
-| `PauseLayout` | 暂停布局 | bool | false |
-
-```csharp
-var tl = new AntdUI.Timeline();
-tl.Items.Add(new AntdUI.TimelineItem("创建订单", "2024-01-01 10:00")
-{
-    Type = AntdUI.TType.Success,
-});
-tl.Items.Add(new AntdUI.TimelineItem("支付完成", "2024-01-01 10:05")
-{
-    Type = AntdUI.TType.Success,
-});
-tl.Items.Add(new AntdUI.TimelineItem("等待发货", "进行中")
-{
-    Type = AntdUI.TType.Info,
-});
-```
-
-### Tooltip 文字提示
-
-```csharp
-// 为任意控件挂载提示
-AntdUI.Tooltip.SetTip(button, "这是一个操作按钮");
-
-// 带标题
-AntdUI.Tooltip.SetTip(button, new AntdUI.TooltipConfig
-{
-    Text = "详细说明",
-    Placement = AntdUI.TAlignFrom.Top,
-});
-```
-
-### Tree 树形控件
-
-> DefaultProperty: `Items`，DefaultEvent: `SelectChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Items` | 树节点集合 | TreeItem[] | [] |
-| `SelectItem` | 当前选中项 | TreeItem? | null |
-| `Checkable` | 显示复选框 | bool | false |
-| `CheckStrictly` | 父子节点独立选择 | bool | true |
-| `Multiple` | 多选 | bool | false |
-| `BlockNode` | 节点占满整行 | bool | false |
-| `Draggable` | 可拖拽节点 | bool | true |
-| `DragHandleVisible` | 显示拖拽手柄 | bool | true |
-| `VirtualMode` | 虚拟模式 | bool | false |
-| `Gap` | 节点间距 | int | 8 |
-| `GapIndent` | 子级缩进 | int? | null |
-| `Radius` | 圆角 | int | 6 |
-| `EmptyText` | 空数据提示文字 | string? | null |
-| `PauseLayout` | 暂停布局 | bool | false |
-
-```csharp
-var tree = new AntdUI.Tree { Checkable = true, Multiple = false };
-
-var root = new AntdUI.TreeItem("根节点") { Expand = true, ImageSvg = AntdUI.SvgDb.FolderOutlined };
-var child1 = new AntdUI.TreeItem("子节点1") { ImageSvg = AntdUI.SvgDb.FileOutlined };
-var child2 = new AntdUI.TreeItem("子节点2") { ImageSvg = AntdUI.SvgDb.FileOutlined };
-var grandChild = new AntdUI.TreeItem("孙节点") { ImageSvg = AntdUI.SvgDb.FileOutlined };
-child2.Add(grandChild);
-root.Add(child1);
-root.Add(child2);
-tree.Items.Add(root);
-
-tree.SelectChanged   += (s, e) => Console.WriteLine(e.Item?.Text);
-tree.CheckedChanged  += (s, e) => { /* e.Item, e.Checked */ };
-```
+- **`Tag`**（`2.4.21` 对齐了大部分 `Button` 属性）：`Text`, `Type` (`TTypeMini`), `Image`, `ImageSvg`, `CloseIcon` (`bool`), `BorderWidth`, `Radius`, `AutoSize`, `TextAlign`, `TextMultiLine`；事件：`CloseChanged`。
+- **`Timeline`**：`Items` (`TimelineItem[]`), `Gap`, `FontDescription`；`TimelineItem(text, description)` 支持 `Type` (`TTypeMini`), `IconSvg`, `DescriptionFore`；事件 `ItemClick`。
+- **`Tooltip`**：静态方法 `AntdUI.Tooltip.open(ctrl, "提示文本", TAlign.Top)` 或 `AntdUI.Tooltip.open(new TooltipConfig { ... })`；或作为组件 `TooltipComponent` 挂在设计器控件上。
+- **`Tree`**：`Items` (`TreeItemCollection`), `SelectItem`, `Checkable`, `CheckStrictly`, `Multiple`, `BlockNode`, `Draggable`, `DragHandleVisible`, `DragAutoExpandDelay`, `VirtualMode`, `EmptyText`。`TreeItem` 通过 `Sub.Add(...)` / `.SetSub(...)` 添加子节点，支持 `Expand`、`Checked`、`IconSvg`、`SetBadge`。事件：`SelectChanged` (`e.Item`)、`CheckedChanged`、`BeforeExpand`、`AfterExpand`、`Drop`、`DropDone`。
+- **`Tour`**：漫游式引导：`AntdUI.Tour.open(this, result => { switch(result.Index) { case 0: result.Set(ctrl1); break; ... } })`。
 
 ---
 
@@ -1079,369 +484,77 @@ tree.CheckedChanged  += (s, e) => { /* e.Item, e.Checked */ };
 
 ### Alert 警告提示
 
-> DefaultProperty: `Text`，DefaultEvent: `Click`
-
 | 属性 | 说明 | 类型 | 默认值 |
 |:---|:---|:---|:---|
-| `Text` | 内容文字 | string? | null |
-| `TextTitle` | 标题 | string? | null |
-| `Type` | 类型 | TType | Info |
-| `ShowIcon` | 显示图标 | bool | false |
-| `Closable` | 可关闭 | bool | false |
-| `CloseText` | 关闭按钮文字 | string? | null |
-| `TextAlign` | 文字对齐 | ContentAlignment | MiddleLeft |
-
-```csharp
-var alert = new AntdUI.Alert
-{
-    TextTitle = "提示",
-    Text = "请完善您的个人信息以获得更好的体验",
-    Type = AntdUI.TType.Info,
-    ShowIcon = true,
-    Closable = true,
-};
-```
+| `Text` / `TextTitle` | 内容 / 标题 | string? | null |
+| `Icon` / `IconSvg` / `IconCustom` | 状态类型 (`TType`) / 自定义 SVG / 图片 | `TType` / string? / Image? | None / null / null |
+| `CloseIcon` | 显示关闭按钮 | bool | false |
+| `Loop` / `LoopOverflow` / `LoopSpeed` | 文本轮播 / 溢出轮播 / 速率 | bool / bool / int | false / false / 10 |
+| `TextColor` / `TextTitleColor` / `Radius` / `BorderWidth` | 自定义文字色 / 圆角 / 边框 | Color? / int / float | null / 6 / 0F |
 
 ### Drawer 抽屉
 
-**Drawer.Config 配置属性：**
+> `Drawer.Config` 无 `Width` 属性，大小由 `Content` 控件自身的 `Width` / `Height` 决定。
 
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Form` | 所属窗口 | Form | 必填 |
-| `Content` | 内容控件 | Control | 必填 |
-| `Align` | 弹出方向 | TAlignMini | Right |
-| `Mask` | 显示遮罩 | bool | true |
-| `MaskClosable` | 点击遮罩关闭 | bool | true |
-| `Padding` | 内边距 | int | 24 |
-| `ColorScheme` | 颜色方案 | TAMode | Auto |
-| `Dispose` | 关闭后释放控件 | bool | true |
-| `ManualActivateParent` | 手动激活父窗口 | bool | false |
-| `Tag` | 自定义数据 | object? | null |
+`Drawer.Config(Form form, Control content)`：`Align` (`TAlignMini`: Left/Right/Top/Bottom)、`Padding` (24)、`Mask` (true)、`MaskClosable` (true)、`DisplayDelay` (100)、`Dispose` (true)、`ColorScheme` (`TAMode`)、`OnLoad`、`OnClose`。支持异步等待：`await AntdUI.Drawer.wait(form, control, TAlignMini.Right)`。
 
-```csharp
-// 右侧抽屉
-var content = new Panel { Width = 400 };
-// ... 构建 content 内容
-AntdUI.Drawer.open(new AntdUI.Drawer.Config(this, content)
-{
-    Align = AntdUI.TAlignMini.Right,
-    Mask = true,
-    MaskClosable = true,
-    Padding = 24,
-});
+### Message / Notification / Modal / Spin / Watermark
 
-// 底部抽屉
-AntdUI.Drawer.open(new AntdUI.Drawer.Config(this, content2)
-{
-    Align = AntdUI.TAlignMini.Bottom,
-    Padding = 16,
-});
-```
-
-### Message 全局消息
-
-```csharp
-// 各类型消息
-AntdUI.Message.info(this, "普通消息");
-AntdUI.Message.success(this, "操作成功");
-AntdUI.Message.warn(this, "注意事项");
-AntdUI.Message.error(this, "操作失败");
-
-// Loading 消息（手动关闭）
-string key = AntdUI.Message.loading(this, "正在处理，请稍候...");
-await DoWorkAsync();
-AntdUI.Message.close(key);
-
-// 自定义配置
-AntdUI.Message.open(new AntdUI.Message.Config(this, "自定义图标消息")
-{
-    Icon = AntdUI.TType.Success,
-    Duration = 3000,  // ms，0 = 不自动关闭
-});
-```
-
-### Modal 对话框
-
-**Modal.Config 配置属性：**
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Target` | 所属目标（推荐）| Control | 必填 |
-| `Title` | 标题 | string? | null |
-| `Content` | 内容（string/Control）| object | 必填 |
-| `Width` | 宽度 | int | 416 |
-| `ContentPadding` | 内容区内边距 | Size | 0, 0 |
-| `OkText` | 确认按钮文字 | string | "确定" |
-| `CancelText` | 取消按钮文字 | string | "取消" |
-| `OkType` | 确认按钮类型 | TTypeMini | Primary |
-| `CancelType` | 取消按钮类型 | TTypeMini | Default |
-| `Keyboard` | 支持 ESC 关闭 | bool | true |
-| `Mask` | 显示遮罩 | bool | true |
-| `MaskClosable` | 点击遮罩关闭 | bool | true |
-| `CloseIcon` | 显示关闭图标 | bool | false |
-| `ColorScheme` | 颜色方案 | TAMode | Auto |
-| `Font` | 内容字体 | Font? | null |
-| `DefaultFocus` | 默认焦点到确认 | bool | false |
-| `DefaultAcceptButton` | 回车触发确认 | bool | true |
-| `Icon` | 内置图标 | TType | None |
-
-```csharp
-// ① 基础信息
-AntdUI.Modal.open(new AntdUI.Modal.Config(this, "提示", "操作完成！")
-{
-    Icon = AntdUI.TType.Success,
-});
-
-// ② 危险确认
-var result = AntdUI.Modal.open(new AntdUI.Modal.Config(this, "删除确认",
-    "确定要删除该记录吗？此操作不可恢复。")
-{
-    OkText = "删除",
-    OkType = AntdUI.TTypeMini.Error,
-    Icon = AntdUI.TType.Warn,
-});
-if (result == DialogResult.OK) DeleteRecord();
-
-// ③ 自定义控件内容
-var form = BuildEditForm();
-await AntdUI.Modal.openAsync(new AntdUI.Modal.Config(this, "编辑信息", form)
-{
-    Width = 600,
-    ContentPadding = Size.Empty,
-    CloseIcon = true,
-    OkText = "保存",
-});
-```
-
-### Notification 通知提醒
-
-**Notification.Config 配置属性：**
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `ID` | 唯一标识（用于更新）| string? | null |
-| `Target` | 所属目标 | Control | 必填 |
-| `Title` | 标题 | string? | null |
-| `Text` | 内容文字 | string? | null |
-| `Icon` | 图标类型 | TType | None |
-| `IconCustom` | 自定义图标 | IconInfo? | null |
-| `Placement` | 显示位置 | TAlignFrom | TR |
-| `Duration` | 自动关闭时间(ms) | int | 4500（0=不关闭）|
-| `Font` | 字体 | Font? | null |
-| `FontTitle` | 标题字体 | Font? | null |
-| `ColorScheme` | 颜色方案 | TAMode | Auto |
-
-```csharp
-// 各类型通知
-AntdUI.Notification.open(new AntdUI.Notification.Config(this, "成功", "文件上传完成")
-{
-    Icon = AntdUI.TType.Success,
-    Placement = AntdUI.TAlignFrom.TR,
-});
-AntdUI.Notification.open(new AntdUI.Notification.Config(this, "失败", "连接服务器超时")
-{
-    Icon = AntdUI.TType.Error,
-    Duration = 0,  // 不自动关闭
-});
-```
-
-### Popover 气泡卡片
-
-```csharp
-// 方式一：静态挂载（设计器友好）
-var popover = new AntdUI.Popover
-{
-    Title = "快捷说明",
-    Content = "点击此按钮可以执行 XXX 操作",
-    Placement = AntdUI.TAlignFrom.Top,
-    Trigger = AntdUI.Trigger.Hover,
-};
-AntdUI.Popover.SetPopover(myButton, popover);
-
-// 方式二：代码控制显示/隐藏
-AntdUI.Popover.Show(myButton, "提示内容", AntdUI.TAlignFrom.Bottom);
-```
-
-### Spin 加载中
-
-```csharp
-// 全窗体遮罩
-AntdUI.Spin.open(this);
-AntdUI.Spin.open(this, "正在加载数据...");
-AntdUI.Spin.close(this);
-
-// 作为嵌入控件
-var spin = new AntdUI.Spin
-{
-    Dock = DockStyle.Fill,
-    Spinning = true,
-    Tip = "数据处理中",
-};
-
-// 局部区域遮罩
-AntdUI.Spin.open(panelContent, "加载中...");
-AntdUI.Spin.close(panelContent);
-```
-
-### Skeleton 骨架屏
-
-> DefaultEvent: `Click`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Active` | 动画效果 | bool | false |
-| `Avatar` | 显示头像占位 | bool | false |
-| `AvatarSize` | 头像大小 | int | 40 |
-| `Rows` | 文字行数 | int | 3 |
-| `Round` | 圆角文字占位 | bool | false |
-
-```csharp
-var skeleton = new AntdUI.Skeleton
-{
-    Dock = DockStyle.Fill,
-    Active = true,
-    Avatar = true,
-    Rows = 4,
-    Round = false,
-};
-// 数据加载完成后隐藏
-skeleton.Visible = false;
-realContent.Visible = true;
-```
+- **`Message`**：静态方法 `info/success/warn/error(targetOrForm, text, font?, autoClose?)`、`loading(targetOrForm, text, Func<Config, Task> call)`（回调内调用 `config.OK(...)` / `config.Error(...)`）、`close_all()`、`close_id(id)`。`Message.Config`：`AutoClose`（秒，默认 6）、`Align` (`TAlignFrom`)、`ShowInWindow`、`ClickClose`、`EnableSound`、`TopMost`。
+- **`Notification`**：`Notification.open(new Notification.Config(targetOrForm, title, text) { Icon = TType.Success, Align = TAlignFrom.TR, AutoClose = 5 })`。支持 `Link` / `Links` 超链接、`OnClose`、`close_all()`、`close_id()`。
+- **`Modal`**：`Modal.open` / `await Modal.openAsync(new Modal.Config(targetOrForm, title, content) { ... })`。常用配置：`Width` (416)、`OkText`、`CancelText`、`OkType` (`TTypeMini`)、`Icon` (`TType`)、`CloseIcon`、`MaskClosable`、`Keyboard`、`Resizable`、`Btns`、`OnOk`、`OnOkAsync`、`OnBtns`、`LoadingDisableCancel`。
+- **`Spin`**：所有 `IControl` 支持 `.Spin(cfg => { ... }, () => { ... })`；静态方法 `await AntdUI.Spin.open(ctrl, "加载中...", async cfg => { ... })`（执行完自动关闭，无需手动调用 close）。
+- **`Watermark`**：控件形式或静态 `Watermark.open(this, "主水印", "副水印")` / `Watermark.open(new Watermark.Config(this, "...")...)`，支持 `Opacity`、`Rotate`、`Gap`、`IsScreen`、`ImageSvg`。
 
 ---
 
-## 七、窗体与其他
+## 七、窗体、右键菜单与状态组件
 
-### BaseForm 基础窗体
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `AutoHandDpi` | 自动处理 DPI | bool | true |
-| `Dark` | 深色模式 | bool | false |
-| `Mode` | 颜色模式 | TAMode | Auto |
-| `IsMax` | 是否最大化 | bool | false |
-| `IsFull` | 是否全屏 | bool | false |
-| `DisableTheme` | 禁用主题 | bool | false |
-
-### Tabs 标签页容器
-
-> DefaultProperty: `Pages`，DefaultEvent: `SelectedIndexChanged`
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Alignment` | 标签位置 | TabAlignment | Top |
-| `Centered` | 居中显示 | bool | false |
-| `TextCenter` | 文字居中（Left/Right时）| bool | false |
-| `Gap` | 间距 | int | 8 |
-| `Fill` | 背景色 | Color? | null |
-| `FillHover` | 悬停背景 | Color? | null |
-| `FillActive` | 激活背景 | Color? | null |
-| `TypExceed` | 超出 UI 类型 | TabTypExceed | Button |
-| `EnableSwitch` | 允许切换 | bool | true |
-| `EnablePageScrolling` | 滚轮切换页 | bool | true |
-| `EnablePageCloseByMouseMiddle` | 鼠标中键关闭 | bool | true |
-| `EnablePageCloseByMouseDoubleClick` | 双击关闭 | bool | true |
-| `CloseDisposePage` | 关闭后释放页 | bool | false |
-
-```csharp
-var tabs = new AntdUI.Tabs { Dock = DockStyle.Fill, Alignment = TabAlignment.Top };
-
-var page1 = new AntdUI.TabPage("概览")
-{
-    ImageSvg = AntdUI.SvgDb.HomeOutlined,
-};
-page1.Controls.Add(dashboardPanel);
-
-var page2 = new AntdUI.TabPage("设置") { Closable = true };
-page2.Controls.Add(settingsPanel);
-
-tabs.Pages.Add(page1);
-tabs.Pages.Add(page2);
-
-tabs.SelectedIndexChanged += (s, e) => Console.WriteLine($"切换: {tabs.SelectedTab?.Text}");
-tabs.PageClosing += (s, e) => { e.Cancel = !ConfirmClose(); };
-```
-
-### Panel 面板容器
-
-| 属性 | 说明 | 类型 | 默认值 |
-|:---|:---|:---|:---|
-| `Radius` | 圆角 | int | 0 |
-| `Shadow` | 阴影深度 | int | 0 |
-| `ShadowOpacity` | 阴影透明度 | float | 0.1F |
-| `ShadowColor` | 阴影颜色 | Color? | null |
-| `Back` | 背景色 | Color? | null |
-| `BorderWidth` | 边框宽度 | float | 0F |
-| `BorderColor` | 边框颜色 | Color? | null |
-
-```csharp
-var card = new AntdUI.Panel
-{
-    Radius = 8,
-    Shadow = 4,
-    ShadowOpacity = 0.12F,
-    Back = Color.White,
-    Padding = new Padding(16),
-};
-```
+- **窗体基类**：
+  - `AntdUI.BaseForm`：DPI 基础窗口（`AutoHandDpi`, `Mode` (`TAMode`), `DisableTheme`, `IsMax`, `IsFull`, `EnableHitTest`, `Theme()`, `AutoDpi()`）。
+  - `AntdUI.Window`：继承 `BaseForm`，隐藏系统标题栏的原生无边框窗口（`Resizable`, `BorderColor`, `DraggableMouseDown()`）。
+  - `AntdUI.BorderlessForm`：继承 `BaseForm`，GDI 阴影无边框窗口（`UseDwm`, `Radius`, `Shadow`, `ShadowColor`, `BorderWidth`, `BorderColor`）。
+  - ⚠️ **过时提醒**：`Dark` 属性已标记 `[Obsolete("use Mode")]`，请统一使用 `Mode = AntdUI.TAMode.Auto / Light / Dark`。
+- **`ContextMenuStrip`**：`AntdUI.ContextMenuStrip.open(new ContextMenuStrip.Config(target, items, call))`，支持 `ContextMenuStripItem`（含 `Sub`、`SubText`、`IconSvg`、`BackExtend`）、`ContextMenuStripItemDivider`、`ContextMenuStripItemButtons`。
+- **状态指示组件**：`Battery`（电量）、`Signal`（信号强度）、`Shield`（徽章标签）。
 
 ---
 
-## 八、SVG 图标速查（SvgDb 常用）
-
-| 类别 | 常用图标名（Outlined / Filled）|
-|:---|:---|
-| 方向/导航 | `ArrowUpOutlined`, `ArrowDownOutlined`, `ArrowLeftOutlined`, `ArrowRightOutlined`, `LeftOutlined`, `RightOutlined` |
-| 通用操作 | `PlusOutlined`, `MinusOutlined`, `CloseOutlined`, `CheckOutlined`, `SearchOutlined` |
-| 数据操作 | `EditOutlined`, `DeleteOutlined`, `CopyOutlined`, `ScissorOutlined`, `SaveOutlined` |
-| 文件 | `FileOutlined`, `FilePdfOutlined`, `FileExcelOutlined`, `FolderOutlined`, `FolderOpenOutlined` |
-| 上传下载 | `UploadOutlined`, `DownloadOutlined`, `ExportOutlined`, `ImportOutlined` |
-| 用户 | `UserOutlined`, `UserAddOutlined`, `TeamOutlined`, `LockOutlined`, `UnlockOutlined` |
-| 系统 | `SettingOutlined`, `HomeOutlined`, `AppstoreOutlined`, `MenuOutlined`, `BellOutlined` |
-| 状态 | `CheckCircleOutlined`, `CloseCircleOutlined`, `ExclamationCircleOutlined`, `InfoCircleOutlined`, `WarningOutlined` |
-| 多媒体 | `PictureOutlined`, `CameraOutlined`, `VideoCameraOutlined`, `AudioOutlined` |
-| 日期时间 | `CalendarOutlined`, `ClockCircleOutlined`, `ScheduleOutlined` |
-| 图表 | `BarChartOutlined`, `LineChartOutlined`, `PieChartOutlined`, `DotChartOutlined` |
-| 邮件消息 | `MailOutlined`, `MessageOutlined`, `NotificationOutlined`, `CommentOutlined` |
-
-```csharp
-// 按钮图标
-btn.ImageSvg = AntdUI.SvgDb.PlusOutlined;
-
-// 使用自定义 SVG 字符串
-btn.ImageSvg = @"<svg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'><path d='...' /></svg>";
-```
-
----
-
-## 九、枚举类型完整参考
+## 八、枚举类型完整参考
 
 | 枚举 | 值 | 用途 |
 |:---|:---|:---|
 | `TMode` | `Light`, `Dark`, `Auto` | 全局颜色模式 |
-| `TAMode` | `Auto`, `Light`, `Dark` | 控件级颜色方案 |
-| `TTypeMini` | `Default`, `Primary`, `Success`, `Warning`, `Error`, `Info` | 按钮/控件类型 |
-| `TType` | `None`, `Success`, `Info`, `Warn`, `Error` | 状态/通知类型 |
-| `TShape` | `Default`, `Round`, `Circle` | 控件形状 |
+| `TAMode` | `Auto`, `Light`, `Dark` | 窗体/控件级色彩模式 |
+| `TTypeMini` | `Default`, `Primary`, `Success`, `Error`, `Warn`, `Info` | 按钮/Tag/Modal 按钮类型（注意是 `Warn`） |
+| `TType` | `None`, `Success`, `Info`, `Warn`, `Error` | 状态/校验/通知类型 |
+| `TState` | `Primary`, `Default`, `Success`, `Error`, `Processing`, `Warn` | Badge / Descriptions 状态 |
+| `TShape` | `Default`, `Circle`, `Round` | 控件形状 |
 | `TShapeProgress` | `Default`, `Circle`, `Round`, `Mini`, `Steps` | Progress 形状 |
-| `TAlign` | `Left`, `Center`, `Right` | 水平对齐 |
-| `TAlignMini` | `Top`, `Bottom`, `Left`, `Right` | 四方向 |
-| `TAlignFrom` | `TL`, `TR`, `BL`, `BR` | 弹出位置 |
-| `TFit` | `Fill`, `None`, `Contain`, `Cover` | 图片填充 |
+| `TAlign` | `None`, `TL`, `Top`, `TR`, `RT`, `Right`, `RB`, `BR`, `Bottom`, `BL`, `LB`, `Left`, `LT` | 12 方向定位 |
+| `TAlignMini` | `None`, `Top`, `Right`, `Bottom`, `Left` | 四方向 |
+| `TAlignFrom` | `TL`, `Top`, `TR`, `BR`, `Bottom`, `BL` | 弹出位置 |
+| `TAlignFlow` | `LeftCenter`, `Left`, `Center`, `RightCenter`, `Right` | FlowPanel 对齐 |
+| `TFit` | `Fill`, `Contain`, `Cover`, `None` | 图片缩放布局 |
 | `TAutoSize` | `None`, `Auto`, `Width`, `Height` | 自动尺寸 |
-| `TVariant` | `Outlined`, `Borderless`, `Filled`, `Underline` | Input 变体 |
-| `TOrientation` | `None`, `Left`, `Right` | 分割线文字方向 |
-| `TEditMode` | `None`, `Click`, `DoubleClick` | Table 编辑触发 |
-| `TEditSelection` | `None`, `All`, `Start`, `End` | 编辑默认选中 |
-| `TEditInputStyle` | `Default`, `Borderless` | 编辑框样式 |
-| `Trigger` | `Click`, `Hover` | 触发方式 |
-| `TMenuMode` | `Inline`, `Horizontal`, `Vertical` | Menu 布局 |
+| `TVariant` | `Outlined`, `Underlined` | Input 形态变体 |
+| `TOrientation` | `None`, `Left`, `Right` | Divider / Menu 对齐 |
+| `TJoinMode` | `None`, `Left`, `Right`, `LR`, `Top`, `Bottom`, `TB` | 组合控件拼接方向 |
+| `TEditMode` | `None`, `Click`, `DoubleClick` | Table 编辑触发方式 |
+| `ColumnsMode` | `Auto`, `Fill` | Table 列宽模式 |
+| `TableBorderMode` | `None`, `Pen`, `High` | Table 边框渲染模式 |
+| `TableCellFocusedStyle` | `None`, `Dash`, `Solid` | Table 焦点单元格样式 |
+| `TableTreeStyle` | `Button`, `Arrow`, `ArrowFill` | Table 树形箭头样式 |
+| `TMenuMode` | `Inline`, `Vertical`, `Horizontal` | Menu 模式 |
 | `TFocusMode` | `None`, `Line`, `Dot` | Menu 焦点样式 |
-| `ColumnsMode` | `Auto`, `None`, `Fill`, `Header` | Table 列宽模式 |
-| `TColorFormat` | `Hex`, `Rgb`, `Hsl`, `Hsb` | 颜色格式 |
-| `TStepStatus` | `Wait`, `Process`, `Finish`, `Error` | 步骤状态 |
-| `TButtonDisplayStyle` | `Default`, `Text`, `Image` | 按钮显示内容 |
-| `TabAlignment` | `Top`, `Bottom`, `Left`, `Right` | Tabs 方向 |
-| `TabTypExceed` | `Button`, `Scroll` | Tabs 超出样式 |
+| `Trigger` | `Click`, `Hover` | 触发方式 |
+| `TColorMode` | `Hex`, `Rgb` | ColorPicker 颜色格式 |
+| `TDatePicker` | `Date`, `Month`, `Year` | DatePicker 颗粒度 |
+| `TStepState` | `Wait`, `Process`, `Finish`, `Error` | Steps 步骤状态 |
+| `TabType` | `Line`, `Card`, `Card2` | Tabs 风格 |
+| `TabTypExceed` | `None`, `Button`, `LR`, `LR_Shadow` | Tabs 超出样式 |
+| `TRotate` | `None`, `Clockwise_90`, `CounterClockwise_90` | 旋转方向 |
+| `TreeDropMode` | `Before`, `After`, `Into` | Tree 拖拽放置模式 |
+| `TouchKeyboardMode` | `Disabled`, `Accessibility`, `OpenOsk` | 触屏屏幕键盘模式 |
+| `DpiMode` | `Default`, `Compatible` | DPI 缩放策略 |
+| `TChartType` | `Area`, `Bar`, `Bubble`, `Doughnut`, `HorizontalBar`, `Line`, `Pie`, `PolarArea`, `Radar`, `Scatter`, `Spline`, `SplineArea`, `StackedBar`, `StackedHorizontalBar`, `SteppedArea`, `SteppedLine` | Chart 图表类型 |
