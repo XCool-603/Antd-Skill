@@ -535,7 +535,7 @@ public class UsersPage : UserControl
     async void BtnAdd_Click(object? sender, EventArgs e)
     {
         var editForm = new UserEditForm();
-        var result = await AntdUI.Modal.openAsync(
+        var result = AntdUI.Modal.open(
             new AntdUI.Modal.Config(FindForm()!, "新增用户", editForm)
             {
                 Width = 520,
@@ -559,7 +559,7 @@ public class UsersPage : UserControl
         if (e.Btn.Id == "edit")
         {
             var editForm = new UserEditForm(row);
-            var result = await AntdUI.Modal.openAsync(
+            var result = AntdUI.Modal.open(
                 new AntdUI.Modal.Config(FindForm()!, "编辑用户", editForm)
                 {
                     Width = 520,
@@ -1025,7 +1025,7 @@ await foreach (var chunk in aiStream)
 this.Invoke(() => md.CompleteStreaming());
 
 // 方式 B：使用 ChatList 渲染多轮对话（含普通 TextChatItem 与 Markdown MdChatItem）
-var chatList = new AntdUI.ChatList { Dock = DockStyle.Fill };
+var chatList = new AntdUI.Chat.ChatList { Dock = DockStyle.Fill };
 chatList.AddToBottom(new AntdUI.Chat.TextChatItem("你好，请介绍 AntdUI", null, "我") { Me = true });
 
 var aiMsg = new AntdUI.Chat.MdChatItem("", null, "AI 助手") { Me = false };

@@ -419,8 +419,8 @@ dd.SelectedValueChanged += (s, e) => Console.WriteLine(e.Value);
   - 属性：`Text`, `AutoScroll` (true), `Selectable` (true), `BasePath`, `LinkNavigation`, `StreamInterval` (30ms) 等颜色主题属性。
   - 方法：`SetMarkdown(md, resetScroll)`, `Append(text)`, `AppendLine(text)`, `CompleteStreaming()`, `Clear()`, `LoadDocument(path, anchor)`, `ScrollToBottom()`, `ScrollToAnchor(anchor)`, `SetImage(url, bytes)`, `Copy()`, `SelectAll()`。
   - 事件：`LinkClick`, `ImageRequest`。
-- **`ChatList`**：聊天气泡列表（`AntdUI.Chat.TextChatItem` / `AntdUI.Chat.MdChatItem` / `TipChatItem`），支持 `AddToBottom`、`ToBottom()`、`ScrollLine`、`IconLess`、`ItemClick`、`ItemIconClick`、`ItemImageClick`。
-- **`MsgList`**：会话/消息列表（`MsgItem` 支持 `Icon`、`Name`、`Text`、`Badge`、`Count`、`Time`）；事件 `ItemSelected`、`ItemClick`、`ItemDoubleClick`、`NonItemClick`。
+- **`ChatList`**（全名 `AntdUI.Chat.ChatList`，注意命名空间）：聊天气泡列表（`AntdUI.Chat.TextChatItem` / `AntdUI.Chat.MdChatItem` / `TipChatItem`），支持 `AddToBottom`、`ToBottom()`、`ScrollLine`、`IconLess`、`ItemClick`、`ItemIconClick`、`ItemImageClick`。
+- **`MsgList`**（全名 `AntdUI.Chat.MsgList`）：会话/消息列表（`MsgItem` 支持 `Icon`、`Name`、`Text`、`Badge`、`Count`、`Time`）；事件 `ItemSelected`、`ItemClick`、`ItemDoubleClick`、`NonItemClick`。
 
 ### Label / LabelTime / LabelLed / HyperlinkLabel
 
@@ -502,7 +502,7 @@ dd.SelectedValueChanged += (s, e) => Console.WriteLine(e.Value);
 
 - **`Message`**：静态方法 `info/success/warn/error(targetOrForm, text, font?, autoClose?)`、`loading(targetOrForm, text, Func<Config, Task> call)`（回调内调用 `config.OK(...)` / `config.Error(...)`）、`close_all()`、`close_id(id)`。`Message.Config`：`AutoClose`（秒，默认 6）、`Align` (`TAlignFrom`)、`ShowInWindow`、`ClickClose`、`EnableSound`、`TopMost`。
 - **`Notification`**：`Notification.open(new Notification.Config(targetOrForm, title, text) { Icon = TType.Success, Align = TAlignFrom.TR, AutoClose = 5 })`。支持 `Link` / `Links` 超链接、`OnClose`、`close_all()`、`close_id()`。
-- **`Modal`**：`Modal.open` / `await Modal.openAsync(new Modal.Config(targetOrForm, title, content) { ... })`。常用配置：`Width` (416)、`OkText`、`CancelText`、`OkType` (`TTypeMini`)、`Icon` (`TType`)、`CloseIcon`、`MaskClosable`、`Keyboard`、`Resizable`、`Btns`、`OnOk`、`OnOkAsync`、`OnBtns`、`LoadingDisableCancel`。
+- **`Modal`**：`Modal.open(new Modal.Config(targetOrForm, title, content) { ... })`（返回 `DialogResult`）。**没有 `openAsync`**：需要异步确认时用 `Config.OnOkAsync` / `Config.OnBtnsAsync`（返回 `Task<bool>`），或用 `Spin.open` 包住后续异步逻辑。常用配置：`Width` (416)、`OkText`、`CancelText`、`OkType` (`TTypeMini`)、`Icon` (`TType`)、`CloseIcon`、`MaskClosable`、`Keyboard`、`Resizable`、`Btns`、`OnOk`、`OnOkAsync`、`OnBtns`、`OnBtnsAsync`、`LoadingDisableCancel`。
 - **`Spin`**：所有 `IControl` 支持 `.Spin(cfg => { ... }, () => { ... })`；静态方法 `await AntdUI.Spin.open(ctrl, "加载中...", async cfg => { ... })`（执行完自动关闭，无需手动调用 close）。
 - **`Watermark`**：控件形式或静态 `Watermark.open(this, "主水印", "副水印")` / `Watermark.open(new Watermark.Config(this, "...")...)`，支持 `Opacity`、`Rotate`、`Gap`、`IsScreen`、`ImageSvg`。
 

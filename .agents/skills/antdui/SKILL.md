@@ -49,7 +49,7 @@ static void Main()
     AntdUI.Config.SetCorrectionTextRendering("Microsoft YaHei UI", "宋体");
 
     // ④ 颜色模式与品牌主题（可选）
-    AntdUI.Config.Mode = AntdUI.TMode.Light; // Light / Dark / Auto
+    AntdUI.Config.Mode = AntdUI.TMode.Light; // TMode 只有 Light / Dark；跟随系统用窗口的 Mode = TAMode.Auto
     AntdUI.Style.SetPrimary(Color.FromArgb(22, 119, 255)); // 自动生成悬停/按下等完整色卡
     AntdUI.Config.Theme()
         .Light("#ffffff", "#000000")
@@ -130,7 +130,10 @@ static void Main()
 ```csharp
 AntdUI.Config.Mode = AntdUI.TMode.Light;   // 浅色
 AntdUI.Config.Mode = AntdUI.TMode.Dark;    // 深色
-AntdUI.Config.Mode = AntdUI.TMode.Auto;    // 跟随系统
+
+// 跟随系统：TMode 里没有 Auto（2.4.21 / 2.4.22 实测都只有 Light、Dark）。
+// Auto 在 TAMode 上，只用于窗口基类（BaseForm / Window / BorderlessForm）：
+//     public partial class MainForm : AntdUI.BaseForm { public MainForm() { Mode = AntdUI.TAMode.Auto; } }
 bool isDark = AntdUI.Config.IsDark;
 
 // .NET 10+ 跟随 Windows 深浅色：必须在首次访问 AntdUI.Config 之前调用
