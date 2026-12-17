@@ -1,6 +1,6 @@
 # AntdUI 常用场景代码模板
 
-> 所有模板均已按 AntdUI 2.4.21+ 实测 API 校准：继承 `Window` / `BaseForm`、使用 `PageHeader` 标题栏、内置 SVG 图标名字符串、事件参数与容器属性。
+> 所有模板均已按 AntdUI 2.4.24 实测 API 校准：继承 `Window` / `BaseForm`、使用 `PageHeader` 标题栏、内置 SVG 图标名字符串、事件参数与容器属性。
 > **工程文件规范**：实际创建 WinForms 窗体或 `UserControl` 时，请遵循 **第 0 节的三文件规范**（`*.cs` + `*.Designer.cs` + `*.resx`），下方第 3~15 节为节省篇幅聚焦业务逻辑与核心控件配置，落地到项目时静态控件树应放入对应 `*.Designer.cs` 的 `InitializeComponent()` 中。
 
 ---
@@ -587,10 +587,8 @@ public class UsersPage : UserControl
             {
                 await UserService.DeleteAsync(row.Id);
                 LoadData(pagination.Current, pageSize);
-                AntdUI.Notification.open(new AntdUI.Notification.Config(FindForm()!, "删除成功", $"用户 {row.Name} 已删除")
+                AntdUI.Notification.open(new AntdUI.Notification.Config(FindForm()!, "删除成功", $"用户 {row.Name} 已删除", AntdUI.TType.Success, AntdUI.TAlignFrom.TR)
                 {
-                    Icon = AntdUI.TType.Success,
-                    Align = AntdUI.TAlignFrom.TR,
                     AutoClose = 4,
                 });
             }
@@ -646,7 +644,7 @@ public class UserEditForm : UserControl
 
     Panel CreateField(string label, Control ctrl)
     {
-        var p = new Panel { Height = 68 };
+        var p = new System.Windows.Forms.Panel { Height = 68 };
         var lbl = new AntdUI.Label { Text = label, Dock = DockStyle.Top, Height = 24 };
         ctrl.Dock = DockStyle.Bottom;
         ctrl.Height = 36;
@@ -852,39 +850,50 @@ sw.CheckedChanged += (s, e) =>
 
 ## 9. AOT 安全的 Table 数据绑定（零反射）
 
+> ⚠️ `Column` **没有** `GetValue` / `SetValue` 属性，网上常见的“委托绑定”写法在 AntdUI 2.4.21 ~ 2.4.24 均无法编译。`Table` 对普通 POCO 行通过 `TypeDescriptor` 反射取值，AOT 下会显示空白。官方方案是用 `AntItem[]` 行数据（零反射），配合 `AntList<T>` 获得增删改通知：
+
 ```csharp
-// 使用 Column 的 GetValue / SetValue 委托 + BindingList<T>（100% AOT 安全，无需反射）
-public class UserDto : AntdUI.NotifyProperty
+// 行数据用 AntItem[] 描述（key 对应 Column.Key），完全不反射
+var rows = new List<AntdUI.AntItem[]>
 {
-    public int Id { get; set; }
-
-    string name = "";
-    public string Name
+    new AntdUI.AntItem[]
     {
-        get => name;
-        set
+        new AntdUI.AntItem("Id", 1),
+        new AntdUI.AntItem("Name", "张三"),
+        new AntdUI.AntItem("Status", new AntdUI.CellBadge(AntdUI.TState.Success, "启用")),
+        new AntdUI.AntItem("Action", new AntdUI.CellLink[]
         {
-            if (name == value) return;
-            name = value;
-            OnPropertyChanged();
-        }
-    }
-}
-
-table.Columns = new AntdUI.ColumnCollection
-{
-    new AntdUI.Column("Id", "ID") { Width = "60", GetValue = row => ((UserDto)row).Id },
-    new AntdUI.Column("Name", "姓名")
-    {
-        Width = "140",
-        GetValue = row => ((UserDto)row).Name,
-        SetValue = (row, val) => ((UserDto)row).Name = val?.ToString() ?? "",
+            new AntdUI.CellButton("edit", "编辑", AntdUI.TTypeMini.Primary),
+            new AntdUI.CellButton("delete", "删除", AntdUI.TTypeMini.Error),
+        }),
     },
 };
 
-var list = new BindingList<UserDto> { new UserDto { Id = 1, Name = "张三" } };
-table.Binding(list); // Binding() 自动监听列表增删改并局部刷新
+table.Columns = new AntdUI.ColumnCollection
+{
+    new AntdUI.Column("Id", "ID") { Width = "60" },
+    new AntdUI.Column("Name", "姓名") { Width = "140" },
+    new AntdUI.Column("Status", "状态") { Width = "100" },
+    new AntdUI.Column("Action", "操作") { Width = "140" },
+};
+
+// 方式 A：直接赋 List<AntItem[]>（无增删改通知）
+table.DataSource = rows;
+
+// 方式 B：AntList<AntItem[]> + Binding，增删改自动刷新局部行
+var list = new AntdUI.AntList<AntdUI.AntItem[]>(rows);
+table.Binding(list);
+list[0][1].value = "李四";  // 修改单元格值后调用 table.Refresh(list)
+table.Refresh(list);
+
+// 列级自定义渲染用 Column.Render（value=当前值, record=行元数据, rowIndex=行号）
+var statusColumn = new AntdUI.Column("Status", "状态")
+{
+    Render = (value, record, rowIndex) => new AntdUI.CellBadge(AntdUI.TState.Success, value?.ToString() ?? ""),
+};
 ```
+
+> 非 AOT 的普通业务表仍可用实体类 + `table.Binding(new BindingList<T>())`（运行时反射取值，体验最好）；`NotifyProperty` 只负责属性变更通知，不能替代反射取值。JSON 序列化请使用源生成（`JsonSerializerContext`）。
 
 ---
 
@@ -1077,4 +1086,136 @@ desc.Items.Add(new AntdUI.DescriptionsItem { Label = "节点名称", Text = "pro
 desc.Items.Add(new AntdUI.DescriptionsItem { Label = "运行状态", Text = "运行中", ContentType = AntdUI.TDescriptionsContentType.Badge, State = AntdUI.TState.Processing });
 desc.Items.Add(new AntdUI.DescriptionsItem { Label = "运行时长", Text = "42 天 18 小时" });
 desc.Items.Add(new AntdUI.DescriptionsItem { Label = "备注信息", Text = "已启用 PerMonitorV2 与 AOT 编译", Span = 3 });
+```
+
+---
+
+## 16. 坐标图 AxisChart（2.4.24+ 工程曲线 / 对数坐标）
+
+```csharp
+// 与 Chart 的分工：Chart 用类目轴回答「哪个比哪个高」；
+// AxisChart 用真实数值轴回答「x 等于某值时 y 是多少」，支持对数坐标、优先数系刻度与精确读数。
+var axisChart = new AntdUI.AxisChart
+{
+    Dock = DockStyle.Fill,
+    Text = "普通 V 带选型",
+    ShowLegend = false,
+    ShowGrid = true,
+    ShowMinorGrid = true,
+};
+
+axisChart.XAxis.Scale = AntdUI.AxisScale.Log10;
+axisChart.YAxis.Scale = AntdUI.AxisScale.Log10;
+axisChart.XAxis.Title = "计算功率 Pca/kW";
+axisChart.YAxis.Title = "小带轮转速 n1(r/min)";
+axisChart.XAxis.SetLimits(0.8, 250);
+axisChart.YAxis.SetLimits(100, 5000);
+axisChart.XAxis.NumberFormat = "0.###";
+axisChart.YAxis.NumberFormat = "0";
+axisChart.XAxis.TickSeries = AntdUI.PreferredNumberSeries.R10;
+axisChart.YAxis.TickSeries = AntdUI.PreferredNumberSeries.R10;
+
+// X / Y 传真实数据值，对数换算由轴负责
+var z = axisChart.AddLine("Z", new double[] { 0.8, 5.0, 5.74 }, new double[] { 370, 2596, 3816.3 }, Color.FromArgb(40, 167, 69));
+z.ShowMarkers = true;
+z.MarkerShape = AntdUI.MarkerShape.Circle;
+
+var boundary = axisChart.AddLine("Axu", new double[] { 0.8, 7.96, 8.71 }, new double[] { 158.3, 2028, 3094.5 }, Color.FromArgb(100, 100, 100));
+boundary.LineStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+
+// 旋转文字注释（x / y 为数据值）
+axisChart.AddText("dd1=50~71mm", 1.6, 1600).SetRotation(-45);
+
+// 选择十字线（点击绘图区或代码设置）
+axisChart.Selection.LabelFormat = "Pca = {0} kW\r\nn1 = {1} r/min";
+axisChart.Selection.Set(5.0, 1500);
+axisChart.SelectionChanged += (s, e) => Console.WriteLine($"{e.X}, {e.Y}, finished={e.Finished}");
+axisChart.PointPicked += (s, e) => Console.WriteLine($"{e.HasPoint} {e.Series?.Name} #{e.PointIndex}");
+
+// 只读视图（关闭缩放/平移/双击复位）与导出
+axisChart.ReadOnlyView = true;
+// axisChart.SaveImage(@"D:\axis-chart.png", axisChart.Width, axisChart.Height, 2f);
+```
+
+---
+
+## 17. TreeSelect 树形下拉（2.4.23+，含异步加载）
+
+```csharp
+var treeSelect = new AntdUI.TreeSelect
+{
+    Dock = DockStyle.Top,
+    Width = 260,
+    PlaceholderText = "请选择地区",
+    DefaultExpandAll = true,
+    MaxCount = 8,
+};
+
+var zhejiang = new AntdUI.TreeSelectItem("浙江", "zj").SetExpand();
+zhejiang.Items.Add(new AntdUI.TreeSelectItem("杭州", "hz"));
+zhejiang.Items.Add(new AntdUI.TreeSelectItem("宁波", "nb"));
+treeSelect.Items.Add(zhejiang);
+
+// 异步加载：节点 IsLeaf = false 且无子节点时，展开触发 LoadData
+var country = new AntdUI.TreeSelectItem("国家/地区", "country").SetLeaf(false).SetIcon("FolderOutlined");
+treeSelect.Items.Add(country);
+treeSelect.LoadData += (s, e) =>
+{
+    Task.Run(async () =>
+    {
+        await Task.Delay(300);
+        e.Complete(
+            new AntdUI.TreeSelectItem("中国", e.Item.Value + "-cn").SetLeaf(true),
+            new AntdUI.TreeSelectItem("美国", e.Item.Value + "-us").SetLeaf(true));
+    });
+};
+treeSelect.SelectedValueChanged += (s, e) => Console.WriteLine(e.Value);
+
+// 多选版：TreeSelectMultiple（标签展示、级联勾选）
+var treeMulti = new AntdUI.TreeSelectMultiple
+{
+    Dock = DockStyle.Top,
+    Width = 260,
+    MaxChoiceCount = 3,
+    MaxTagCount = 2,
+    TagPlaceholder = "+{0}",
+};
+treeMulti.Items.Add(new AntdUI.TreeSelectItem("前端", "fe").SetChecked(true));
+treeMulti.Items.Add(new AntdUI.TreeSelectItem("后端", "be"));
+treeMulti.SelectedValuesChanged += (s, e) => Console.WriteLine(string.Join(",", e.Value));
+```
+
+---
+
+## 18. Table 2.4.24 新增交互（列宽变化 / 行列拖拽）
+
+```csharp
+table.EnableHeaderResizing = true;   // 允许手动拖拽调整列宽
+table.ColumnDragSort = true;         // 允许拖拽列排序
+
+table.ColumnWidthChanged += (s, e) =>
+{
+    // e.Column / e.Index / e.OldWidth / e.Width
+    Console.WriteLine($"{e.Column.Key}: {e.OldWidth} -> {e.Width}");
+};
+
+table.RowBeginDragging += (s, e) =>
+{
+    // e.Record / e.IndexOrigin；可取消
+    if (e.Record is AntdUI.AntItem[] row && row[0].value?.ToString() == "1") e.Cancel = true;
+};
+table.RowEndDragging += (s, e) =>
+{
+    // e.Record / e.IndexOrigin / e.IndexNew
+    Console.WriteLine($"行 {e.IndexOrigin} -> {e.IndexNew}");
+};
+
+table.ColumnBeginDragging += (s, e) =>
+{
+    if (e.Column.Key == "Id") e.Cancel = true; // 禁止拖拽固定列
+};
+table.ColumnEndDragging += (s, e) =>
+{
+    Console.WriteLine($"列 {e.IndexOrigin} -> {e.IndexNew} ({e.Column.Key})");
+};
 ```

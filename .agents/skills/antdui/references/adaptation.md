@@ -180,7 +180,7 @@ progressBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 ## 四、AntdUI 专用自适应容器选型与实践
 
 ### 1. `GridPanel`：栅格自适应布局（最适合表单、仪表盘卡片）
-`GridPanel` 通过 **`Span` 字符串**精确描述行列比例：`;` 或回车分割行，空格分割列，行前加 `高度:` 可指定固定行高（如 `48:50% 50%;1*:50% 50%`）。
+`GridPanel` 通过 **`Span` 字符串**精确描述行列比例：`;` 或回车分割行，空格分割列，行前加 `高度:` 可指定固定行高（如 `48:50% 50%;fill:50% 50%`）。高度/宽度支持 `百分比%`、固定像素和 `fill` 三种写法，**不支持 `1*` / `2*` 星号语法**；`_N` 后缀表示空占位。
 ```csharp
 var grid = new AntdUI.GridPanel
 {

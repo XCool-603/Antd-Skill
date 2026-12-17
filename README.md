@@ -1,6 +1,6 @@
 # AntdUI Skill for Antigravity / AI Agent
 
-这是一个为 **Google Antigravity / AI Agent** 定制打造的 **[AntdUI](https://github.com/AntdUI/AntdUI)** 专业技能（Skill）知识库，已同步至 **AntdUI `2.4.21+`（支持 `.NET Framework 4.0+` 至 `.NET 10 / 11.0`）**。
+这是一个为 **Google Antigravity / AI Agent** 定制打造的 **[AntdUI](https://github.com/AntdUI/AntdUI)** 专业技能（Skill）知识库，已同步至 **AntdUI `2.4.24`（支持 `.NET Framework 4.0+` 至 `.NET 10 / 11.0`）**。
 
 > **AntdUI** 是一款基于 Ant Design 5.0 设计语言的现代 WinForms 界面库，使用纯 GDI 矢量绘图、无需图片资源、支持深浅主题与 `.NET 10` 跟随系统、高 DPI 自适应以及原生 AOT 发布。
 
@@ -27,19 +27,20 @@
 2. **WinForms 标准三文件规范（强制铁律）**：创建窗体与 `UserControl` 时自动拆分为标准的 `*.cs` + `*.Designer.cs` + `*.resx` 三件套（含 `InitializeComponent()`、`Dispose()` 与 XML 资源头），直接兼容 Visual Studio 设计器。
 3. **全方位自适应布局（强制铁律）**：拒绝死板固定坐标，正确使用 `Dock`、`Anchor`、`GridPanel`（`Span` 栅格语法）、`FlowPanel`、`StackPanel`、`VirtualPanel`、`DockPanel` 与 `AutoScroll`。
 4. **高分屏（DPI）硬件级自适应**：覆盖 `ApplicationHighDpiMode` / `PerMonitorV2`、`TextRenderingHighQuality`、`SetCorrectionTextRendering`、AntdUI `2.2.10+` 设计器自适应与 `DpiMode.Compatible`。
-5. **全量 60+ 控件精准 API**：彻底对齐最新源码与官方文档（修正了旧版 `WindowBar` 移除、`Select.SelectedValue`、`Progress.Value (0F-1F)`、`GridPanel.Span`、`SvgDb` 图标字符串传入方式等）。
+5. **全量 60+ 控件精准 API**：彻底对齐最新源码与官方文档（修正了旧版 `WindowBar` 移除、`Select.SelectedValue`、`Progress.Value (0F-1F)`、`GridPanel.Span`、`SvgDb` 图标字符串传入方式等；按 2.4.24 修正 `Column` 无 `GetValue/SetValue`、`SelectMultiple.Items` 为 `BaseCollection`、`Notification.Config` 构造签名、`TMode` 枚举、`PageHeader` 用 `ColorScheme` 等）。
 6. **内置 SVG 图标与 `.NET 10` 跟随系统深色模式**代码（`Style.SetPrimary` 智能色卡、`Application.SetColorMode(SystemColorMode.System)`）。
-7. **企业级实战模板（15 大场景 + 标准三文件骨架）**：CRUD、行级 `EditableTable`、`Chart` 图表、`Markdown` + `ChatList` AI 流式对话、`Descriptions` + `Statistic` 看板、AOT 零反射绑定等。
+7. **企业级实战模板（18 大场景 + 标准三文件骨架）**：CRUD、行级 `EditableTable`、`Chart` / `AxisChart` 图表、`Markdown` + `ChatList` AI 流式对话、`Descriptions` + `Statistic` 看板、`TreeSelect` 树形下拉、`Table` 列宽/行列拖拽事件、`AntItem` AOT 零反射绑定等。
 
 ---
 
 ## 🆕 最新同步亮点（AntdUI 2.4.x）
 
 * **窗口与标题栏**：`WindowBar` 已移除并由 `PageHeader`（支持 `ShowButton`、`DragMove`、`Loading`）替代；窗口基类废弃 `Dark` 属性，统一改用 `Mode = TAMode.Auto / Light / Dark`。
+* **2.4.24 新增**：`AxisChart` 数值坐标图（线性/log10/log2 坐标、优先数系刻度、折线/注释/选择十字线）、`TreeSelect` / `TreeSelectMultiple` 树形下拉（2.4.23+，支持搜索与 `LoadData` 异步加载）；`Table` 新增 `ColumnWidthChanged` 与 `RowBeginDragging`/`RowEndDragging`/`ColumnBeginDragging`/`ColumnEndDragging`；`Config` 新增 `ApplicationThreadException`、`BorderHighPrecision`；`Modal` 支持自定义宽度；`SelectMultiple` 重构并支持 `SelectItem.Sub` 多层级、`MaxTagCount`/`MaxTagTextLength`/`TagPlaceholder` 等标签属性；`Battery`/`Alert`/`LabelLed`/`Switch` 新增 `AutoSize`；`Steps` 新增 `Type`（Dot/Milestone）与 `TitlePlacement`；`Descriptions` 支持 Badge Processing 动画；`Tree` 支持拖拽（`Draggable`/`Drop`/`DropDone`）。
 * **新增数据与可视化控件**：`Chart`（16 种图表）、`Markdown`（支持流式追加 `Append`/`CompleteStreaming` 与代码高亮）、`ChatList` / `MsgList`、`EditableTable`（行级编辑校验）、`Descriptions`、`Statistic`（内嵌折线/饼图）。
 * **新增布局与导航控件**：`VirtualPanel`（虚拟化瀑布流/卡片）、`DockPanel`（多窗格停靠持久化）、`Ribbon`、`OutlookBar`、`Collapse` / `CollapseGroup`。
 * **新增录入与反馈控件**：`SelectMultiple`、`SelectNumber`、`SliderRange`、`PuzzleCaptcha`、`HyperlinkLabel` / `HyperlinkCheckbox`、`LabelLed` / `LabelTime`、`Tour`、`Watermark`、`UploadDragger`、`ContextMenuStrip`、`Battery` / `Signal` / `Shield`、`Preview` / `Image3D`。
-* **框架与主题升级**：支持 `.NET 11.0`、`NET 10` 原生系统颜色模式联动及无 `WinFormsComInterop` 的内置 AOT。
+* **框架与主题升级**：支持 `.NET 11.0`、`NET 10` 原生系统颜色模式联动及无 `WinFormsComInterop` 的内置 AOT；`Table` AOT 零反射绑定使用 `AntItem[]` / `AntList<T>`（`Column` 无 `GetValue/SetValue`）。
 
 ---
 
@@ -111,7 +112,7 @@ Antd-Skill/
             └── references/
                 ├── adaptation.md              # 📐 自适应与响应式布局完全指南（DPI+窗口缩放）
                 ├── controls.md                # 📖 全控件属性清单（60+ 控件参数、方法与枚举）
-                └── patterns.md                # 🛠️ 15 大实用场景完整可运行模板
+                └── patterns.md                # 🛠️ 18 大实用场景完整可运行模板
 ```
 
 ---

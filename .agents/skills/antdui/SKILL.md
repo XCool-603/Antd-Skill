@@ -1,8 +1,8 @@
 ---
 name: antdui
 description: >-
-  AntdUI WinForms UI 组件库的专家技能（同步至 AntdUI 2.4.21+ / .NET 4.0~11.0）。当用户需要使用 AntdUI（基于 Ant Design 的 WinForms 界面库）开发桌面应用程序时激活此技能。
-  包括：安装配置、全部 60+ 控件使用（Table/EditableTable/Chart/Markdown/ChatList/Descriptions/Statistic/DockPanel/VirtualPanel/SelectMultiple/PageHeader 等）、主题定制与 .NET 10 跟随系统、自适应表单与栅格布局、SVG 图标、DPI 适配、AOT 发布等全部功能。
+  AntdUI WinForms UI 组件库的专家技能（同步至 AntdUI 2.4.24 / .NET 4.0~11.0）。当用户需要使用 AntdUI（基于 Ant Design 的 WinForms 界面库）开发桌面应用程序时激活此技能。
+  包括：安装配置、全部 60+ 控件使用（Table/EditableTable/Chart/AxisChart/Markdown/ChatList/Descriptions/Statistic/DockPanel/VirtualPanel/SelectMultiple/TreeSelect/PageHeader 等）、主题定制与 .NET 10 跟随系统、自适应表单与栅格布局、SVG 图标、DPI 适配、AOT 发布等全部功能。
   Use this skill when the user asks about AntdUI controls, WinForms UI with Ant Design style,
   building desktop applications, configuring themes, using SVG icons, DPI adaptation, or publishing AOT with AntdUI library.
 ---
@@ -50,6 +50,7 @@ static void Main()
 
     // ④ 颜色模式与品牌主题（可选）
     AntdUI.Config.Mode = AntdUI.TMode.Light; // TMode 只有 Light / Dark；跟随系统用窗口的 Mode = TAMode.Auto
+    // .NET 10+ 若需跟随系统，必须在首次访问 AntdUI.Config 之前调用 Application.SetColorMode(SystemColorMode.System)
     AntdUI.Style.SetPrimary(Color.FromArgb(22, 119, 255)); // 自动生成悬停/按下等完整色卡
     AntdUI.Config.Theme()
         .Light("#ffffff", "#000000")
@@ -113,9 +114,9 @@ static void Main()
 |:---|:---|
 | **通用** | `Button`, `ButtonShadow`, `FloatButton` |
 | **布局** | `Divider`, `StackPanel`, `FlowPanel`, `GridPanel`, `VirtualPanel`, `Splitter`, `DockPanel` |
-| **导航** | `Breadcrumb`, `Dropdown`, `Menu`, `PageHeader`（替代已移除的 `WindowBar`）, `TabHeader`, `Pagination`, `Steps`, `OutlookBar`, `Ribbon` |
-| **数据录入** | `Checkbox`, `HyperlinkCheckbox`, `ColorPicker`, `DatePicker`, `DatePickerRange`, `Input`, `InputNumber`, `Radio`, `Rate`, `Select`, `SelectMultiple`, `SelectNumber`, `Slider`, `SliderRange`, `Switch`, `TimePicker`, `Transfer`, `UploadDragger`, `PuzzleCaptcha` |
-| **数据展示** | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Collapse`, `CollapseGroup`, `Descriptions`, `Statistic`, `Chart`, `Markdown`, `ChatList`, `MsgList`, `Label`, `LabelTime`, `LabelLed`, `HyperlinkLabel`, `Image3D`, `Preview`, `ImagePreview`, `Segmented`, `Table`, `EditableTable`, `Tag`, `Timeline`, `Tooltip`, `Tree`, `Tour` |
+| **导航** | `Breadcrumb`, `Dropdown`, `Menu`, `PageHeader`（替代已移除的 `WindowBar`）, `TabHeader`, `Tabs` / `TabPage`, `Pagination`, `Steps`, `OutlookBar`, `Ribbon` |
+| **数据录入** | `Checkbox`, `HyperlinkCheckbox`, `ColorPicker`, `DatePicker`, `DatePickerRange`, `Input`, `InputNumber`, `Radio`, `Rate`, `Select`, `SelectMultiple`, `SelectNumber`, `Slider`, `SliderRange`, `Switch`, `TimePicker`, `Transfer`, `UploadDragger`, `PuzzleCaptcha`（`AntdUI.Captcha.PuzzleCaptcha`） |
+| **数据展示** | `Avatar`, `Badge`, `Calendar`, `Carousel`, `Collapse`, `CollapseGroup`, `Descriptions`, `Statistic`, `Chart`, `AxisChart`, `Markdown`, `ChatList`（`AntdUI.Chat.ChatList`）, `MsgList`（`AntdUI.Chat.MsgList`）, `Label`, `LabelTime`, `LabelLed`, `HyperlinkLabel`, `Image3D`, `Preview`, `ImagePreview`, `Segmented`, `Table`, `EditableTable`, `Tag`, `Timeline`, `Tooltip`, `Tree`, `TreeSelect` / `TreeSelectMultiple`, `Tour` |
 | **反馈** | `Alert`, `Drawer`, `Message`, `Modal`, `Notification`, `Progress`, `Spin`, `Watermark` |
 | **窗体与菜单** | `BaseForm`, `Window`, `BorderlessForm`, `ContextMenuStrip` |
 
@@ -131,7 +132,7 @@ static void Main()
 AntdUI.Config.Mode = AntdUI.TMode.Light;   // 浅色
 AntdUI.Config.Mode = AntdUI.TMode.Dark;    // 深色
 
-// 跟随系统：TMode 里没有 Auto（2.4.21 / 2.4.22 实测都只有 Light、Dark）。
+// 跟随系统：TMode 里没有 Auto（2.4.21 ~ 2.4.24 实测都只有 Light、Dark）。
 // Auto 在 TAMode 上，只用于窗口基类（BaseForm / Window / BorderlessForm）：
 //     public partial class MainForm : AntdUI.BaseForm { public MainForm() { Mode = AntdUI.TAMode.Auto; } }
 bool isDark = AntdUI.Config.IsDark;
@@ -271,14 +272,14 @@ select.Items.Add(new AntdUI.DividerSelectItem());
 select.Items.Add(new AntdUI.SelectItem("选项二", "2"));
 select.SelectedValueChanged += (s, e) => Console.WriteLine(e.Value);
 
-// 多选下拉（SelectMultiple）
+// 多选下拉（SelectMultiple）：Items 是 BaseCollection，不能直接赋 object[]
 var multi = new AntdUI.SelectMultiple
 {
     PlaceholderText = "请选择标签",
     CheckMode = true,
     MaxChoiceCount = 5,
 };
-multi.Items = new object[] { "C#", "WinForms", "AntdUI", "AOT" };
+multi.Items.AddRange(new object[] { "C#", "WinForms", "AntdUI", "AOT" });
 multi.SelectedValueChanged += (s, e) => Console.WriteLine(string.Join(",", e.Value));
 ```
 
@@ -303,7 +304,8 @@ table.Columns = new AntdUI.ColumnCollection
     new AntdUI.Column("Action", "操作") { Width = "140", Fixed = true },
 };
 
-// 推荐使用 BindingList<T> + table.Binding(list) 自动响应增删刷新
+// 普通实体列表：BindingList<T> + table.Binding(list) 自动响应增删刷新（运行时走 TypeDescriptor 反射，非零反射）
+// AOT 场景请用 AntItem[] / AntList<AntItem[]>，见下方「AOT 发布」与 references/controls.md
 table.DataSource = myDataList;
 table.CellClick += (s, e) => Console.WriteLine($"行:{e.RowIndex} 列:{e.ColumnIndex}");
 table.CellButtonClick += (s, e) => Console.WriteLine($"点击按钮:{e.Btn.Text}");
@@ -330,16 +332,14 @@ AntdUI.Message.loading(this, "处理中...", async cfg =>
     cfg.OK("处理完成");
 });
 
-// ③ Notification（Align 控制弹出位置，AutoClose 单位为秒）
-AntdUI.Notification.open(new AntdUI.Notification.Config(this, "上传成功", "文件已上传")
+// ③ Notification（没有 (Form, string, string) 三参构造；Icon/Align 通过构造参数传入，AutoClose 单位为秒）
+AntdUI.Notification.open(new AntdUI.Notification.Config(this, "上传成功", "文件已上传", AntdUI.TType.Success, AntdUI.TAlignFrom.TR)
 {
-    Icon = AntdUI.TType.Success,
-    Align = AntdUI.TAlignFrom.TR,
     AutoClose = 5,
 });
 
 // ④ Drawer（宽度/高度通过内容控件的 Size 控制）
-var panel = new Panel { Width = 400 };
+var panel = new System.Windows.Forms.Panel { Width = 400 };
 AntdUI.Drawer.open(new AntdUI.Drawer.Config(this, panel)
 {
     Align = AntdUI.TAlignMini.Right,
@@ -381,6 +381,43 @@ var page2 = new AntdUI.TabPage { Text = "设置", IconSvg = "SettingOutlined" };
 tabs.Pages.Add(page1);
 tabs.Pages.Add(page2);
 tabs.SelectedIndexChanged += (s, e) => Console.WriteLine(tabs.SelectedTab?.Text);
+
+// TreeSelect（2.4.23+，树形下拉）
+var treeSelect = new AntdUI.TreeSelect { Dock = DockStyle.Top, Width = 240, DefaultExpandAll = true };
+var zj = new AntdUI.TreeSelectItem("浙江", "zj").SetExpand();
+zj.Items.Add(new AntdUI.TreeSelectItem("杭州", "hz"));
+treeSelect.Items.Add(zj);
+treeSelect.SelectedValueChanged += (s, e) => Console.WriteLine(e.Value);
+```
+
+### Chart & AxisChart 图表
+
+```csharp
+// Chart：类目轴（折线/柱状/饼图/雷达等 16 种），见 references/patterns.md 第 13 节
+var chart = new AntdUI.Chart
+{
+    Dock = DockStyle.Fill,
+    ChartType = AntdUI.TChartType.Spline,
+    Title = "近 7 日趋势",
+    ShowLegend = true,
+    ShowGrid = true,
+    ShowTooltip = true,
+    EnableAnimation = true,
+};
+var ds = new AntdUI.ChartDataset("访问量", Color.FromArgb(22, 119, 255));
+ds.AddPoint("周一", 1, 120);
+chart.AddDataset(ds);
+
+// AxisChart（2.4.24+）：真实数值轴（线性/对数），适合工程曲线、选型图、精确读数
+var axisChart = new AntdUI.AxisChart { Dock = DockStyle.Fill, Text = "坐标图" };
+axisChart.XAxis.Scale = AntdUI.AxisScale.Log10;
+axisChart.YAxis.Scale = AntdUI.AxisScale.Linear;
+axisChart.XAxis.SetLimits(0.1, 100);
+var series = axisChart.AddLine("曲线", new double[] { 1, 2, 3 }, new double[] { 10, 20, 30 }, Color.Empty);
+series.ShowMarkers = true;
+axisChart.AddText("注释", 2, 20).SetRotation(-45);
+axisChart.Selection.Set(2, 20);
+axisChart.SelectionChanged += (s, e) => Console.WriteLine($"{e.X}, {e.Y}");
 ```
 
 ---
@@ -403,14 +440,35 @@ AntdUI 的 `SvgExtend` 支持 3 种 SVG 传入方式（直接赋给 `IconSvg` / 
 ## 🦺 AOT 发布
 
 - **`.NET 10.0+`**：WinForms 已内置 AOT 支持，**无需**引用 `WinFormsComInterop`，只需在 `.csproj` 中设置 `<PublishAot>true</PublishAot>`。
-- **`.NET 9.0 及以下**：需引入 `WinFormsComInterop` 并在 `.csproj` 配置 `<_SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError>`、`<BuiltInComInteropSupport>true</BuiltInComInteropSupport>`、`<PublishAot>true</PublishAot>`。
-- **`Table` AOT 绑定**：避免反射，推荐通过 `Column` 的 `GetValue` / `SetValue` 委托绑定，或实体类继承 `NotifyProperty` 并配合源生成 JSON 序列化（`JsonSerializerContext`）。
+- **`.NET 9.0 及以下**：需引入 `WinFormsComInterop` 并在 `.csproj` 配置 `<_SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError>`、`<BuiltInComInteropSupport>true</BuiltInComInteropSupport>`、`<CustomResourceTypesSupport>true</CustomResourceTypesSupport>`、`<PublishTrimmed>true</PublishTrimmed>`、`<PublishAot>true</PublishAot>`；如资源文件导致无法启动，按官方 AOT 文档添加 `rd.xml` 并 `<RdXmlFile Include="rd.xml" />`。
+- **`Table` AOT 绑定**：`Column` **没有** `GetValue` / `SetValue` 属性（不要使用）；`Table` 对普通 POCO 行通过 `TypeDescriptor` 反射取值，AOT 下会显示空白。官方 AOT 方案是使用 **`AntItem` / `AntList<T>`** 行数据（零反射）：
+
+```csharp
+var rows = new List<AntdUI.AntItem[]>
+{
+    new AntdUI.AntItem[]
+    {
+        new AntdUI.AntItem("Id", 1),
+        new AntdUI.AntItem("Name", "张三"),
+        new AntdUI.AntItem("Status", new AntdUI.CellBadge(AntdUI.TState.Success, "启用")),
+    },
+};
+table.DataSource = rows;                                  // 或 table.Binding(new AntdUI.AntList<AntdUI.AntItem[]>(rows));
+table.Columns = new AntdUI.ColumnCollection
+{
+    new AntdUI.Column("Id", "ID") { Width = "60" },
+    new AntdUI.Column("Name", "姓名"),
+    new AntdUI.Column("Status", "状态"),
+};
+```
+
+  实体类继承 `NotifyProperty` 只提供属性变更通知，不解决反射取值；`Column.Render` 可自定义单元格内容。JSON 序列化请使用源生成（`JsonSerializerContext`）。官方 AOT 说明与示例：https://github.com/AntdUI/AntdUI/blob/main/doc/wiki/zh/AOT.md 、 https://github.com/AntdUI/AntdUI/blob/main/example/Demo/Controls/TableAOT.cs 。
 
 ---
 
 ## 📚 参考资料
 
 - [自适应与响应式布局完全指南](./references/adaptation.md) — DPI 缩放适配、`GridPanel.Span` / `FlowPanel` / `StackPanel` / `VirtualPanel` / `DockPanel` 与响应式断点
-- [控件完整属性参考](./references/controls.md) — 全部 60+ 控件（含 `Chart`、`Markdown`、`ChatList`、`EditableTable`、`Descriptions`、`Statistic`、`SelectMultiple`、`Ribbon`、`OutlookBar` 等）属性、方法与枚举
+- [控件完整属性参考](./references/controls.md) — 全部 60+ 控件（含 `Chart`、`AxisChart`、`Markdown`、`ChatList`、`EditableTable`、`Descriptions`、`Statistic`、`SelectMultiple`、`TreeSelect`、`Tabs`、`Panel`、`Ribbon`、`OutlookBar` 等）属性、方法与枚举
 - [常用场景代码模板](./references/patterns.md) — 15 个可运行业务模板（登录、后台骨架、CRUD、EditableTable、Chart、AI 流式 Markdown 对话、AOT 绑定等）
 - [官方中文文档](https://github.com/AntdUI/AntdUI/blob/main/doc/wiki/zh/Home.md) ・ [更新日志](https://github.com/AntdUI/AntdUI/blob/main/doc/wiki/zh/UpdateLog.md) ・ [枚举参考](https://github.com/AntdUI/AntdUI/blob/main/doc/wiki/zh/Control/Enum.md)
